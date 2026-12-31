@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'accounts' %}">Accounts</a>
+            <span aria-current="page">6009</span>
+        </nav>
+        <h1 class="kv-page-title">6009 - Depreciation Expense</h1>
+        <p class="kv-page-desc">expense · Operating Expenses</p>
+    </div>
+<div class="flex flex-wrap items-center gap-2">
+    <span class="badge badge-success">Active</span>
+    <a href="{% url 'account_statement' account_id %}" class="btn btn-secondary">
+        <i class="icon-file-text"></i> Statement
+    </a>
+    <a href="{% url 'edit_account' account_id %}" class="btn btn-soft">
+        <i class="icon-edit"></i> Edit
+    </a>
+</div>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox"><i class="icon-wallet"></i></span>
+        <div>
+            <div class="stat-value">₹0.00</div>
+            <div class="stat-label">Opening Balance</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-info"><i class="icon-arrow-left-right"></i></span>
+        <div>
+            <div class="stat-value">1</div>
+            <div class="stat-label">Transactions</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-success"><i class="icon-trending-up"></i></span>
+        <div>
+            <div class="stat-value">₹45,750.00 Dr</div>
+            <div class="stat-label">Current Balance</div>
+        </div>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Recent Transactions</h2>
+            <p class="card-desc">Latest journal entries for this account.</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <table class="w-full text-sm max-sm:block">
+            <thead class="max-sm:sr-only">
+                <tr class="text-start text-xs text-muted">
+                    <th class="pb-2 text-start font-medium">Journal #</th>
+                    <th class="pb-2 text-start font-medium">Date</th>
+                    <th class="pb-2 text-start font-medium">Description</th>
+                    <th class="pb-2 text-end font-medium">Debit</th>
+                    <th class="pb-2 text-end font-medium">Credit</th>
+                </tr>
+            </thead>
+            <tbody class="max-sm:block max-sm:space-y-3">
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3 max-sm:first:border-t">
+                    <td class="py-2.5 pe-3 font-medium tnum max-sm:flex max-sm:justify-between max-sm:py-1 max-sm:pe-0">
+                        <span class="font-normal text-muted sm:hidden">Journal #</span>
+                        JNL-2024-00005
+                    </td>
+                    <td class="py-2.5 pe-3 text-muted tnum max-sm:flex max-sm:justify-between max-sm:py-1 max-sm:pe-0">
+                        <span class="sm:hidden">Date</span>
+                        19/12/2026
+                    </td>
+                    <td class="py-2.5 pe-3 max-sm:flex max-sm:justify-between max-sm:gap-3 max-sm:py-1 max-sm:pe-0">
+                        <span class="text-muted sm:hidden">Description</span>
+                        <span class="text-end sm:text-start">Depreciation expense for the month</span>
+                    </td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum max-sm:flex max-sm:justify-between max-sm:py-1 max-sm:pe-0">
+                        <span class="font-normal text-muted sm:hidden">Debit</span>
+                        ₹45,750.00
+                    </td>
+                    <td class="py-2.5 text-end text-muted tnum max-sm:flex max-sm:justify-between max-sm:py-1">
+                        <span class="sm:hidden">Credit</span>
+                        —
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+{% endblock %}

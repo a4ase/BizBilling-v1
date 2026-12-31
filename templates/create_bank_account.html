@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'bank_accounts' %}">Banking</a>
+            <span aria-current="page">Add Bank Account</span>
+        </nav>
+        <h1 class="kv-page-title">Add Bank Account</h1>
+        <p class="kv-page-desc">Connect a new bank account</p>
+    </div>
+</div>
+
+<div class="max-w-3xl">
+    <section class="card">
+        <div class="card-body space-y-4">
+            <h2 class="card-title">Account Details</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="account-name">Account Name *</label>
+                    <input id="account-name" type="text" class="input" placeholder="Enter account name" required>
+                </div>
+                <div>
+                    <label class="label" for="bank-name">Bank Name *</label>
+                    <input id="bank-name" type="text" class="input" placeholder="Enter bank name" required>
+                </div>
+
+                <div>
+                    <label class="label" for="account-number">Account Number *</label>
+                    <input id="account-number" type="text" class="input" placeholder="Enter account number" required>
+                </div>
+                <div>
+                    <label class="label" for="account-type">Account Type *</label>
+                    <select id="account-type" class="select" required>
+                        <option value="">Select account type</option>
+                        <option>Savings</option>
+                        <option>Current</option>
+                        <option>Overdraft</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label" for="ifsc">IFSC Code</label>
+                    <input id="ifsc" type="text" class="input" placeholder="Enter IFSC code">
+                </div>
+                <div>
+                    <label class="label" for="branch-name">Branch Name</label>
+                    <input id="branch-name" type="text" class="input" placeholder="Enter branch name">
+                </div>
+
+                <div>
+                    <label class="label" for="opening-balance">Opening Balance (₹)</label>
+                    <input id="opening-balance" type="number" class="input" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div>
+                    <label class="label" for="currency">Currency</label>
+                    <select id="currency" class="select">
+                        <option value="INR">INR — Indian Rupee</option>
+                        <option value="USD">USD — US Dollar</option>
+                        <option value="EUR">EUR — Euro</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="flex justify-end gap-2 mt-4">
+        <a href="{% url 'bank_accounts' %}" class="btn btn-secondary">Cancel</a>
+        <button type="button" class="btn btn-primary">
+            <i class="icon-plus"></i> Add Account
+        </button>
+    </div>
+</div>
+
+{% endblock %}

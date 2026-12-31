@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Recurring Invoices</span>
+        </nav>
+        <h1 class="kv-page-title">Recurring Invoices</h1>
+        <p class="kv-page-desc">Auto-generate invoices on a schedule</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+<a href="{% url 'create_sales_invoice' %}?type=recurring" class="btn btn-primary">
+    <i class="icon-plus"></i> New Recurring
+</a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Recurring Invoices</h2>
+            <p class="card-desc">3 recurring invoices</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Customer</th>
+                        <th>Next Date</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">Frequency</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/1/')+'?type=recurring'" class="cursor-pointer">
+                        <td class="font-medium">REC-2026-00001</td>
+                        <td class="text-muted">ABC Technologies</td>
+                        <td>05/01/2027</td>
+                        <td class="text-end tnum">₹15,000.00</td>
+                        <td class="text-end">Monthly</td>
+                        <td class="text-end"><span class="badge badge-dot badge-success">Active</span></td>
+                    </tr>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/2/')+'?type=recurring'" class="cursor-pointer">
+                        <td class="font-medium">REC-2026-00002</td>
+                        <td class="text-muted">Global Traders</td>
+                        <td>10/01/2027</td>
+                        <td class="text-end tnum">₹8,500.00</td>
+                        <td class="text-end">Weekly</td>
+                        <td class="text-end"><span class="badge badge-dot badge-success">Active</span></td>
+                    </tr>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/3/')+'?type=recurring'" class="cursor-pointer">
+                        <td class="font-medium">REC-2026-00003</td>
+                        <td class="text-muted">Bright Solutions</td>
+                        <td>15/01/2027</td>
+                        <td class="text-end tnum">₹22,000.00</td>
+                        <td class="text-end">Quarterly</td>
+                        <td class="text-end"><span class="badge badge-dot badge-warning">Paused</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

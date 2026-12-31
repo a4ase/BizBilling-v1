@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'settings_page' %}">Settings</a>
+            <span aria-current="page">Notifications</span>
+        </nav>
+        <h1 class="kv-page-title">Notifications</h1>
+        <p class="kv-page-desc">Everything that needs your attention in one place.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'settings_notifications' %}" class="btn btn-secondary">
+            <i class="icon-settings"></i> Preferences
+        </a>
+        <button type="button" class="btn btn-primary" :disabled="!unread" @click="markAll()">
+            <i class="icon-check-check"></i> Mark all as read
+        </button>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+  <div>
+<nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard' %}">Home</a>
+    <a href="{% url 'sales_invoices' %}">Invoices</a>
+    <span aria-current="page">
+        {% if invoice_mode == 'purchase_bill' %}Purchase Bills
+        {% elif invoice_mode == 'credit_note' %}Credit Notes
+        {% elif invoice_mode == 'proforma' %}Proforma Invoices
+        {% elif invoice_mode == 'recurring' %}Recurring Invoices
+        {% else %}Sales Invoices{% endif %}
+    </span>
+</nav>
+
+{% if invoice_mode == 'purchase_bill' %}
+    <h1 class="kv-page-title">Purchase Bill #{{ invoice_id }}</h1>
+{% elif invoice_mode == 'credit_note' %}
+    <h1 class="kv-page-title">Credit Note #{{ invoice_id }}</h1>
+{% elif invoice_mode == 'proforma' %}
+    <h1 class="kv-page-title">Proforma Invoice #{{ invoice_id }}</h1>
+{% elif invoice_mode == 'recurring' %}
+    <h1 class="kv-page-title">Recurring Invoice #{{ invoice_id }}</h1>
+{% else %}
+    <h1 class="kv-page-title">Sales Invoice #{{ invoice_id }}</h1>
+{% endif %}
+
+    <p class="kv-page-desc">Issued 18/12/2026 · Due 17/01/2027</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{% url 'sales_invoices' %}" class="btn btn-ghost"><i class="icon-arrow-left"></i>All invoices</a>
+  </div>
+</div>
+
+<div x-data="{
+    total: 466100, paid: 0, pay: false, amount: 0, payDate: '', method: '', reference: '',
+    send: false, email: 'enterprise@jio.com',
+    msg: 'Hi Reliance Jio Infocomm team, please find invoice INV-2024-00005 attached. Thank you for your business.',
+    get balance() { return this.total - this.paid },
+    get status() { return this.balance <= 0 ? 'Paid' : this.paid > 0 ? 'Partial' : 'Sent' },
+    get badge() { return { Paid: 'badge-success', Partial: 'badge-warning', Sent: 'badge-info' }[this.status] },
+    money(v) { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v) }
+  }">
+  <div class="mx-auto max-w-4xl">
+    <!-- Actions -->
+    <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+      <span class="badge badge-dot" :class="badge" x-text="status">Sent</span>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-secondary" @click="amount = balance; payDate = new Date().toLocaleDateString('en-CA'); method = ''; reference = ''; pay = true" :disabled="balance <= 0"><i class="icon-wallet"></i></i>Record Payment</button>
+<a href="{% url 'edit_sales_invoice' invoice_id %}?type={{ invoice_mode }}" class="btn btn-secondary">
+    <i class="icon-pencil"></i>Edit
+</a>        <button type="button" class="btn btn-secondary" @click="window.print()" data-tip="Choose “Save as PDF” in the print dialog" data-tip-pos="bottom"><i class="icon-download"></i>Download PDF</button>
+        <button type="button" class="btn btn-primary" @click="send = true"><i class="icon-send"></i>Send</button>
+        <button type="button" class="btn btn-danger">
+          <i class="icon-trash"></i></button>
+      </div>
+    </div>
+    <!-- Invoice sheet -->
+    <article class="card">
+      <div class="card-body p-6 sm:p-10">
+        <header class="flex flex-wrap items-start justify-between gap-6">
+          <div>
+            <span class="inline-flex items-center gap-2.5 font-semibold text-[1.0625rem] tracking-tight">
+              <span class="kv-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Kuvio</span></span>
+            <address class="mt-4 not-italic text-sm leading-relaxed text-muted">Your Company Name<br>Address line<br>City, State, PIN<br>GSTIN —</address>
+          </div>
+          <div class="sm:text-end">
+         <div class="text-3xl font-semibold tracking-tight">
+    {% if invoice_mode == 'purchase_bill' %}Purchase Bill
+    {% elif invoice_mode == 'credit_note' %}Credit Note
+    {% elif invoice_mode == 'proforma' %}Proforma Invoice
+    {% elif invoice_mode == 'recurring' %}Recurring Invoice
+    {% else %}Sales Invoice{% endif %}
+</div>
+<div class="mt-1 font-mono text-sm text-muted">#{{ invoice_id }}</div>
+            <span class="badge badge-dot mt-3" :class="badge" x-text="status">Sent</span>
+          </div>
+        </header>
+
+        <div class="mt-8 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
+          <div>
+            <div class="text-xs font-medium uppercase tracking-wide text-muted">Billed to</div>
+            <address class="mt-2 not-italic text-sm leading-relaxed"><span class="font-medium">Reliance Jio Infocomm</span><br>022-33339999<br>GSTIN 27AABCR5055K1ZA<br><span class="text-muted">enterprise@jio.com</span></address>
+          </div>
+          <div>
+            <div class="text-xs font-medium uppercase tracking-wide text-muted">Dates</div>
+            <dl class="mt-2 grid gap-1 text-sm">
+              <div class="flex justify-between gap-4"><dt class="text-muted">Issued</dt><dd class="tnum">18/12/2026</dd></div>
+              <div class="flex justify-between gap-4"><dt class="text-muted">Due</dt><dd class="tnum">17/01/2027</dd></div>
+<dt class="text-muted">Type</dt>
+<dd>
+    {% if invoice_mode == 'purchase_bill' %}Purchase Bill
+    {% elif invoice_mode == 'credit_note' %}Credit Note
+    {% elif invoice_mode == 'proforma' %}Proforma Invoice
+    {% elif invoice_mode == 'recurring' %}Recurring Invoice
+    {% else %}Sales Invoice{% endif %}
+</dd>              <div class="flex justify-between gap-4"><dt class="text-muted">Currency</dt><dd>INR</dd></div>
+            </dl>
+          </div>
+          <div class="sm:text-end">
+            <div class="text-xs font-medium uppercase tracking-wide text-muted">Amount due</div>
+            <div class="mt-2 text-3xl font-semibold tnum" x-text="money(balance)">₹4,66,100.00</div>
+            <div class="text-sm text-muted tnum">of ₹4,66,100.00 total</div>
+            <div class="text-sm text-muted tnum" x-text="'Payment progress ' + (paid / total * 100).toFixed(1) + '%'"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap mt-6">
+          <table class="table min-w-[34rem]">
+            <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+              <tr><td colspan="4" class="text-muted">No line items</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 grid gap-8 sm:grid-cols-2">
+          <div class="text-sm">
+            <div class="text-xs font-medium uppercase tracking-wide text-muted">Payment details</div>
+            <dl class="mt-2 grid gap-1">
+              <div class="flex gap-3"><dt class="w-20 text-muted">Bank</dt><dd>—</dd></div>
+              <div class="flex gap-3"><dt class="w-20 text-muted">A/C No</dt><dd class="font-mono text-[0.8125rem]">—</dd></div>
+              <div class="flex gap-3"><dt class="w-20 text-muted">IFSC</dt><dd class="font-mono text-[0.8125rem]">—</dd></div>
+              <div class="flex gap-3"><dt class="w-20 text-muted">Reference</dt><dd class="font-mono text-[0.8125rem]">INV-2024-00005</dd></div>
+            </dl>
+          </div>
+          <dl class="grid content-start gap-2 text-sm">
+            <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd class="tnum">₹3,95,000.00</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Tax (GST)</dt><dd class="tnum">₹71,100.00</dd></div>
+            <div class="flex justify-between border-t border-line pt-3 text-base font-semibold"><dt>Total</dt><dd class="tnum">₹4,66,100.00</dd></div>
+            <div class="flex justify-between text-success"><dt>Paid</dt><dd class="tnum" x-text="money(paid)">₹0.00</dd></div>
+          </dl>
+        </div>
+
+        <footer class="mt-8 border-t border-line pt-6 text-sm text-muted">
+          <div class="font-medium text-fg">Notes</div>
+          <p class="mt-1">Thank you for your business.</p>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <!-- Send modal -->
+  <div class="modal no-print" x-show="send" x-cloak @keydown.escape.window="send = false">
+    <div class="modal-backdrop" x-show="send" x-transition.opacity @click="send = false"></div>
+    <form class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="send-title" x-show="send" x-transition x-trap.noscroll="send" @submit.prevent="send = false; $store.toasts.push({ title: 'Invoice sent', text: 'INV-2024-00005 emailed to ' + email + '.', type: 'success' })">
+      <div class="modal-header"><h3 class="modal-title" id="send-title">Send invoice</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close" @click="send = false"><i class="icon-x"></i></button></div>
+      <div class="modal-body grid gap-4">
+        <div><label class="label" for="s-to">To</label><input id="s-to" type="email" class="input" x-model="email" required></div>
+        <div><label class="label" for="s-msg">Message</label><textarea id="s-msg" class="textarea" rows="4" x-model="msg"></textarea></div>
+        <label class="check-row"><input type="checkbox" class="checkbox" checked><span>Attach PDF copy</span></label>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" @click="send = false">Cancel</button><button type="submit" class="btn btn-primary"><i class="icon-send"></i>Send invoice</button></div>
+    </form>
+  </div>
+
+  <!-- Record payment modal -->
+  <div class="modal no-print" x-show="pay" x-cloak @keydown.escape.window="pay = false">
+    <div class="modal-backdrop" x-show="pay" x-transition.opacity @click="pay = false"></div>
+    <form class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pay-title" x-show="pay" x-transition x-trap.noscroll="pay" @submit.prevent="if (amount > 0 && amount <= balance) { paid = Math.round((paid + amount) * 100) / 100; pay = false; $store.toasts.push({ title: 'Payment recorded', text: money(amount) + ' added.', type: 'success' }) }">
+      <div class="modal-header"><h3 class="modal-title" id="pay-title">Record Payment</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close" @click="pay = false"><i class="icon-x"></i></button></div>
+      <div class="modal-body grid gap-4">
+        <div class="rounded-lg border border-line bg-surface-2 p-3 grid gap-1 text-sm">
+          <div class="flex justify-between"><span class="text-muted">Invoice</span><span class="font-mono">INV-2024-00005</span></div>
+          <div class="flex justify-between"><span class="text-muted">Grand Total</span><span class="tnum" x-text="money(total)"></span></div>
+          <div class="flex justify-between font-semibold"><span>Balance Due</span><span class="tnum" x-text="money(balance)"></span></div>
+        </div>
+        <div><label class="label" for="p-amount">Amount (INR) <span class="text-danger">*</span></label><input id="p-amount" type="number" class="input" min="0.01" step="0.01" :max="balance" x-model.number="amount" required></div>
+        <div><label class="label" for="p-date">Payment Date <span class="text-danger">*</span></label><input id="p-date" name="payment_date" type="date" class="input" x-model="payDate" required></div>
+        <div><label class="label" for="p-method">Payment Method <span class="text-danger">*</span></label>
+          <select id="p-method" name="method" class="select" x-model="method" required>
+            <option value="">Select method…</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="upi">UPI</option>
+            <option value="cash">Cash</option>
+            <option value="cheque">Cheque</option>
+            <option value="card">Card</option>
+          </select>
+        </div>
+        <div><label class="label" for="p-ref">Reference / Transaction ID</label><input id="p-ref" name="reference" type="text" class="input" x-model="reference"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" @click="pay = false">Cancel</button><button type="submit" class="btn btn-primary">Record Payment</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

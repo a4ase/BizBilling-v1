@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="grid gap-4 md:flex" x-data="{
+    draft: '',
+    messages: [],
+    send() {
+        const text = this.draft.trim();
+        if (!text) return;
+        this.messages.push(text);
+        this.draft = '';
+        this.$nextTick(() => this.$refs.scroller.scrollTop = this.$refs.scroller.scrollHeight);
+    },
+    ask(q) { this.draft = q; this.$refs.composer.focus(); }
+}">
+
+    <!-- Sidebar -->
+    <aside class="w-full shrink-0 space-y-4 md:w-80">
+        <button type="button" class="btn btn-secondary w-full" @click="messages = []; draft = ''">
+            <i class="icon-plus"></i>New Conversation
+        </button>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title flex items-center gap-2"><i class="icon-sparkles text-warning"></i>Quick Prompts</h2>
+            </div>
+            <div class="card-body space-y-2">
+                <template x-for="q in ['What is my revenue this month?', 'Show outstanding invoices', 'Analyze my cash flow', 'Which expenses are highest?', 'Forecast next 3 months revenue', 'Any overdue payments?']" :key="q">
+                    <button type="button" class="block w-full text-start text-sm text-muted py-2" x-text="q" @click="ask(q)"></button>
+                </template>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title flex items-center gap-2"><i class="icon-chart-column text-primary"></i>Financial Analysis</h2>
+            </div>
+            <div class="card-body">
+                <button type="button" class="btn btn-secondary w-full" @click="ask('Run a financial health check')">
+                    <i class="icon-trending-up"></i>Run Health Check
+                </button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- Chat -->
+    <section class="card flex min-w-0 flex-1 flex-col">
+        <header class="flex items-center gap-3 border-b border-line px-4 py-3">
+            <span class="ibox ibox-lg ibox-success"><i class="icon-bot"></i></span>
+            <div class="min-w-0 flex-1">
+                <h1 class="truncate font-semibold">AI Financial Assistant</h1>
+                <div class="flex items-center gap-1.5 text-xs text-muted">
+                    <span class="size-2 rounded-full bg-success"></span>Connected to your financial data
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 space-y-4 overflow-y-auto px-4 py-4 min-h-96 max-h-96" x-ref="scroller">
+            <div class="flex items-start gap-3">
+                <span class="ibox ibox-success"><i class="icon-bot"></i></span>
+                <div class="max-w-[80%] sm:max-w-[65%] rounded-2xl rounded-es-sm bg-surface-2 px-3.5 py-2 text-sm leading-relaxed">
+                    Hello! I'm your AI Financial Assistant. I have access to your company's financial data and can help you analyze revenue, expenses, cash flow, invoices, and more. What would you like to know?
+                </div>
+            </div>
+
+            <template x-for="(m, i) in messages" :key="i">
+                <div class="flex justify-end">
+                    <div class="max-w-[80%] sm:max-w-[65%] rounded-2xl rounded-ee-sm bg-primary px-3.5 py-2 text-sm leading-relaxed text-primary-fg" x-text="m"></div>
+                </div>
+            </template>
+        </div>
+
+        <div class="border-t border-line p-3">
+            <form class="flex items-center gap-2" @submit.prevent="send()">
+                <input type="text" class="input flex-1" placeholder="Ask about your finances… (e.g. What is my profit this month?)" aria-label="Message" x-model="draft" x-ref="composer">
+                <button type="submit" class="btn btn-primary btn-icon" aria-label="Send message" :disabled="!draft.trim()"><i class="icon-send-horizontal"></i></button>
+            </form>
+            <p class="mt-2 text-center text-xs text-muted">AI responses are based on your actual financial data. Always verify important decisions.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+  <div>
+    <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+      <a href="{% url 'dashboard' %}">Home</a>
+    <a href="{% url 'journal_entries'%}">Journal Entries</a><span aria-current="page">Create invoice</span>    </nav>
+        <h1 class="kv-page-title">Create Journal Entries</h1>
+    <p class="kv-page-desc">Create a double-entry journal record.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'journal_entries'%}" class="btn btn-secondary">Cancel</a>
+    </div>
+</div>
+
+
+<form novalidate x-data="journalBuilder()" @submit.prevent="save()">
+  <div class="grid gap-4 xl:grid-cols-3">
+    <div class="grid gap-4 content-start xl:col-span-2">
+
+      <!-- Journal details -->
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Journal details</h2></div>
+        <div class="card-body grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="j-type">Journal type <span class="text-danger">*</span></label>
+            <select id="j-type" class="select" x-model="type"><option value="General">General</option></select>
+          </div>
+          <div>
+            <label class="label" for="j-date">Date <span class="text-danger">*</span></label>
+            <input id="j-date" type="date" class="input" :class="errors.date && 'is-invalid'" x-model="date" @input="errors.date = ''">
+            <p class="hint hint-error" x-show="errors.date" x-text="errors.date" x-cloak></p>
+          </div>
+          <div><label class="label" for="j-reference">Reference</label><input id="j-reference" type="text" class="input" x-model="reference" placeholder="e.g. INV-2026-001"></div>
+          <div>
+            <label class="label" for="j-currency">Currency</label>
+            <select id="j-currency" class="select" x-model="currency"><option value="INR">INR — Indian Rupee</option></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Journal lines -->
+      <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Journal lines</h2><p class="card-desc">Add debit and credit entries</p></div></div>
+        <div class="card-body grid gap-3">
+          <div class="hidden gap-2 text-xs font-medium text-muted md:grid md:grid-cols-2">
+            <div class="flex gap-2"><span class="w-full">Account</span><span class="w-full">Description</span></div>
+            <div class="flex gap-2"><span class="w-full text-end">Debit (₹)</span><span class="w-full text-end">Credit (₹)</span><span class="btn btn-ghost btn-icon" aria-hidden="true"></span></div>
+          </div>
+
+          <template x-for="(line, i) in lines" :key="line.id">
+            <div class="grid gap-2 sm:grid-cols-2">
+              <div class="flex gap-2">
+                <select class="select w-full" x-model="line.account" :aria-label="'Account ' + (i + 1)">
+                  <option value="">Select account...</option>
+                  <template x-for="account in accounts" :key="account.id"><option :value="account.id" x-text="account.name"></option></template>
+                </select>
+                <input type="text" class="input w-full" x-model="line.description" :aria-label="'Description ' + (i + 1)" placeholder="Line description">
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" min="0" step="0.01" class="input tnum w-full" x-model.number="line.debit" :aria-label="'Debit ' + (i + 1)" placeholder="0.00">
+                <input type="number" min="0" step="0.01" class="input tnum w-full" x-model.number="line.credit" :aria-label="'Credit ' + (i + 1)" placeholder="0.00">
+                <button type="button" class="btn btn-ghost btn-icon" :aria-label="'Remove line ' + (i + 1)" :disabled="lines.length === 2" @click="lines.splice(i, 1)"><i class="icon-trash-2"></i></button>
+              </div>
+            </div>
+          </template>
+
+          <p class="hint hint-error" x-show="errors.lines" x-text="errors.lines" x-cloak></p>
+          <div><button type="button" class="btn btn-secondary btn-sm" @click="addLine()"><i class="icon-plus"></i>Add line</button></div>
+        </div>
+      </section>
+
+      <!-- Narration -->
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Narration</h2></div>
+        <div class="card-body"><textarea class="textarea" rows="3" x-model="narration" aria-label="Narration" placeholder="Briefly describe this journal entry..."></textarea></div>
+      </section>
+    </div>
+
+    <!-- Summary -->
+    <div class="content-start">
+      <section class="card xl:sticky xl:top-24">
+        <div class="card-header">
+          <h2 class="card-title">Summary</h2>
+          <span class="badge badge-danger" x-show="!balanced">Not balanced</span>
+          <span class="badge badge-success" x-show="balanced" x-cloak>Balanced</span>
+        </div>
+        <div class="card-body grid gap-3 text-sm">
+          <div class="flex justify-between"><span class="text-muted">Date</span><span class="tnum" x-text="date || '—'"></span></div>
+          <div class="flex justify-between"><span class="text-muted">Lines</span><span class="tnum" x-text="lines.length"></span></div>
+          <div class="divider my-1"></div>
+          <div class="flex justify-between"><span class="text-muted">Total debit</span><span class="tnum" x-text="money(totalDebit)"></span></div>
+          <div class="flex justify-between"><span class="text-muted">Total credit</span><span class="tnum" x-text="money(totalCredit)"></span></div>
+          <div class="flex items-baseline justify-between border-t border-line pt-3"><span class="font-semibold">Difference</span><span class="text-2xl font-semibold tnum" x-text="money(Math.abs(totalDebit - totalCredit))"></span></div>
+        </div>
+        <div class="card-footer grid gap-2">
+          <button type="submit" class="btn btn-primary w-full"><i class="icon-save"></i>Save journal entry</button>
+          <button type="button" class="btn btn-secondary w-full" @click="window.history.back()">Cancel</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('journalBuilder', () => ({
+    type: 'General',
+    date: new Date().toLocaleDateString('en-CA'),
+    reference: '',
+    currency: 'INR',
+    narration: '',
+    accounts: [],
+    errors: {},
+    lines: [
+      { id: 1, account: '', description: '', debit: '', credit: '' },
+      { id: 2, account: '', description: '', debit: '', credit: '' }
+    ],
+
+    get totalDebit() { return this.lines.reduce((s, l) => s + (Number(l.debit) || 0), 0); },
+    get totalCredit() { return this.lines.reduce((s, l) => s + (Number(l.credit) || 0), 0); },
+    get balanced() { return this.totalDebit > 0 && Math.abs(this.totalDebit - this.totalCredit) < 0.01; },
+
+    money(v) {
+      return '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+
+    addLine() {
+      this.lines.push({ id: Date.now(), account: '', description: '', debit: '', credit: '' });
+    },
+
+    save() {
+      this.errors = {};
+      if (!this.date) this.errors.date = 'Date is required';
+      if (this.lines.some(l => !l.account)) this.errors.lines = 'Select an account for every line';
+      else if (!this.balanced) this.errors.lines = 'Debit and credit totals must match';
+      if (Object.keys(this.errors).length) return;
+
+      // TODO: ivide API call cheyyuka
+      console.log(this.lines);
+    }
+  }));
+});
+</script>
+
+{% endblock %}

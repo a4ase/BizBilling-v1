@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'vendors' %}">Vendors</a>
+            <span aria-current="page">Payments</span>
+        </nav>
+    </div>
+</div>
+<section class="card">
+    <div class="card-header flex-wrap gap-3">
+        <div>
+            <h2 class="card-title">Payment History</h2>
+            <p class="card-desc">Track and manage payments made to vendors.</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table table-compact">
+                <thead>
+                    <tr>
+                        <th>Payment #</th>
+                        <th>Vendor</th>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th class="text-end">Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="text-center py-10">
+                            <div class="text-muted text-sm">No vendor payments found.</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div x-data="purchaseBills()">
+
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <span aria-current="page">Purchase Bills</span>
+            </nav>
+            <h1 class="kv-page-title">Purchase Bills</h1>
+            <p class="kv-page-desc">Manage vendor bills and payments</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'create_sales_invoice' %}?type=purchase_bill" class="btn btn-primary">
+                <i class="icon-plus"></i> New Bill
+            </a>
+        </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox"><i class="icon-receipt-text"></i></span>
+            <div>
+                <div class="stat-value">5</div>
+                <div class="stat-label">Total Bills</div>
+            </div>
+        </div>
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox ibox-info"><i class="icon-landmark"></i></span>
+            <div>
+                <div class="stat-value">₹4,87,740.00</div>
+                <div class="stat-label">Total Billed</div>
+            </div>
+        </div>
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox ibox-success"><i class="icon-trending-up"></i></span>
+            <div>
+                <div class="stat-value">₹3,33,750.00</div>
+                <div class="stat-label">Amount Due</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card-header flex flex-wrap gap-2">
+            <div class="input-group flex-1">
+                <i class="icon-search input-icon"></i>
+                <input type="search" class="input input-sm" placeholder="Search bills..."
+                       aria-label="Search bills" x-model="query">
+            </div>
+            <select class="select input-sm w-auto" aria-label="Filter by status" x-model="status">
+                <option value="">All Status</option>
+                <option value="Draft">Draft</option>
+                <option value="Sent">Sent</option>
+                <option value="Partial">Partial</option>
+                <option value="Paid">Paid</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Bill #</th>
+                        <th>Vendor</th>
+                        <th>Date</th>
+                        <th>Due Date</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">Balance Due</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="(b, index) in filtered" :key="b.number">
+                        <tr @click="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', `/${index+1}/`)+'?type=purchase_bill'" class="cursor-pointer">
+                            <td class="tnum font-medium whitespace-nowrap">
+                                <a :href="`{% url 'invoice_detail' 0 %}`.replace('/0/', `/${index+1}/`)+'?type=purchase_bill'" @click.stop class="text-primary" x-text="b.number"></a>
+                            </td>
+                            <td class="font-medium" x-text="b.vendor"></td>
+                            <td class="text-muted whitespace-nowrap" x-text="b.date"></td>
+                            <td class="text-muted whitespace-nowrap" x-text="b.due"></td>
+                            <td class="text-end tnum whitespace-nowrap" x-text="money(b.amount)"></td>
+                            <td class="text-end tnum whitespace-nowrap" x-text="b.balance ? money(b.balance) : '—'"></td>
+                            <td><span class="badge" :class="badges[b.status]" x-text="b.status"></span></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty py-12" x-show="filtered.length === 0" x-cloak>No bills found.</div>
+    </section>
+</div>
+
+<script>
+function purchaseBills() {
+    return {
+        query: '',
+        status: '',
+        badges: { Draft: 'badge-outline', Sent: 'badge-info', Partial: 'badge-warning', Paid: 'badge-success' },
+        bills: [
+            { number: 'BILL-2024-00005', vendor: 'HP India Sales Pvt Ltd', date: '21/12/2026', due: '20/01/2027', amount: 212800, balance: 212800, status: 'Draft' },
+            { number: 'BILL-2024-00004', vendor: 'Sharma & Associates', date: '13/12/2026', due: '12/01/2027', amount: 100300, balance: 100300, status: 'Sent' },
+            { number: 'BILL-2024-00003', vendor: 'Amazon Web Services', date: '03/12/2026', due: '02/01/2027', amount: 41300, balance: 20650, status: 'Partial' },
+            { number: 'BILL-2024-00002', vendor: 'Google Cloud India', date: '18/11/2026', due: '18/12/2026', amount: 74340, balance: 0, status: 'Paid' },
+            { number: 'BILL-2024-00001', vendor: 'Microsoft India', date: '03/11/2026', due: '03/12/2026', amount: 59000, balance: 0, status: 'Paid' }
+        ],
+        get filtered() {
+            const q = this.query.trim().toLowerCase();
+            return this.bills.filter(b =>
+                (!this.status || b.status === this.status) &&
+                (b.number + ' ' + b.vendor).toLowerCase().includes(q));
+        },
+        money(v) {
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v);
+        }
+    };
+}
+</script>
+{% endblock %}

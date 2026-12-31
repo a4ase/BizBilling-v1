@@ -1,0 +1,183 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Invoicing</span>
+            <span aria-current="page">Sales Invoices</span>
+        </nav>
+        <h1 class="kv-page-title">Sales Invoices</h1>
+        <p class="kv-page-desc">Manage customer invoices, track payments & outstanding balances</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'create_sales_invoice' %}?type=sales_invoice" class="btn btn-primary">
+            <i class="icon-plus"></i> New Invoice
+        </a>
+    </div>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card card-body">
+        <div class="flex items-start justify-between gap-3">
+            <div><div class="stat-label">Total Invoices</div><div class="stat-value mt-1">8</div></div>
+            <span class="ibox ibox-primary"><i class="icon-file-text"></i></span>
+        </div>
+        <div class="mt-3 text-xs text-muted">Invoices</div>
+    </div>
+    <div class="card card-body">
+        <div class="flex items-start justify-between gap-3">
+            <div><div class="stat-label">Revenue</div><div class="stat-value mt-1">₹17,11,000.00</div></div>
+            <span class="ibox ibox-success"><i class="icon-wallet"></i></span>
+        </div>
+        <div class="mt-3 text-xs text-muted">This page</div>
+    </div>
+    <div class="card card-body">
+        <div class="flex items-start justify-between gap-3">
+            <div><div class="stat-label">Outstanding</div><div class="stat-value mt-1">₹7,57,560.00</div></div>
+            <span class="ibox ibox-warning"><i class="icon-clock"></i></span>
+        </div>
+        <div class="mt-3 text-xs text-muted">Balance due</div>
+    </div>
+    <div class="card card-body">
+        <div class="flex items-start justify-between gap-3">
+            <div><div class="stat-label">Overdue</div><div class="stat-value mt-1">1</div></div>
+            <span class="ibox ibox-danger"><i class="icon-alert-circle"></i></span>
+        </div>
+        <div class="mt-3 text-xs text-muted">Need attention</div>
+    </div>
+</div>
+
+<section class="card mt-4" x-data="dataTable({rows:dummyInvoices,perPage:8,searchKeys:['number','client','email','gstin'],sortKey:'issued',sortDir:'desc'})" x-init="filters={status:''}">
+    <div class="card-header flex-wrap gap-3">
+        <div class="input-group flex-1 min-w-0">
+            <i class="icon-search input-icon"></i>
+            <input type="search" class="input" placeholder="Search invoice #, customer, GSTIN…" x-model="query" @input="page=1">
+        </div>
+        <div class="flex flex-wrap gap-1">
+            <template x-for="s in ['','draft','sent','partial','paid','overdue']" :key="s">
+                <button type="button" class="btn btn-sm" :class="filters.status===s?'btn-primary':'btn-ghost text-muted'" @click="filters.status=s;page=1" x-text="s||'All'"></button>
+            </template>
+        </div>
+        <button type="button" class="btn btn-outline btn-icon btn-sm" @click="exportInvoices(filtered)"><i class="icon-download"></i></button>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><button class="th-sort" @click="sort('number')">Invoice # <i :class="sortIcon('number')"></i></button></th>
+                    <th><button class="th-sort" @click="sort('client')">Customer <i :class="sortIcon('client')"></i></button></th>
+                    <th><button class="th-sort" @click="sort('issued')">Date <i :class="sortIcon('issued')"></i></button></th>
+                    <th><button class="th-sort" @click="sort('due')">Due <i :class="sortIcon('due')"></i></button></th>
+                    <th class="text-end"><button class="th-sort" @click="sort('amount')">Amount <i :class="sortIcon('amount')"></i></button></th>
+                    <th class="text-end"><button class="th-sort" @click="sort('balance')">Balance <i :class="sortIcon('balance')"></i></button></th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="i in paged" :key="i.id">
+                    <tr @click="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', `/${i.id}/`)+'?type=sales_invoice'" class="cursor-pointer">
+                        <td class="whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <i class="icon-circle text-xs" :class="{'text-muted':i.status==='draft','text-primary':i.status==='sent'||i.status==='partial','text-danger':i.status==='overdue','text-success':i.status==='paid'}"></i>
+                                <a :href="`{% url 'invoice_detail' 0 %}`.replace('/0/', `/${i.id}/`)+'?type=sales_invoice'" @click.stop class="font-mono font-semibold text-primary" x-text="i.number"></a>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-2.5">
+                                <span class="avatar avatar-sm" x-text="i.client.split(' ').map(w=>w[0]).join('').slice(0,2)"></span>
+                                <div>
+                                    <div class="font-medium" x-text="i.client"></div>
+                                    <div class="text-xs text-muted" x-text="i.email"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-muted whitespace-nowrap" x-text="new Date(i.issued+'T00:00:00').toLocaleDateString('en-GB')"></td>
+                        <td class="whitespace-nowrap">
+                            <div class="flex items-center gap-1" :class="i.status==='overdue'?'text-danger':'text-muted'">
+                                <span x-text="new Date(i.due+'T00:00:00').toLocaleDateString('en-GB')"></span>
+                                <i x-show="i.status==='overdue'" class="icon-alert-triangle text-xs"></i>
+                            </div>
+                        </td>
+                        <td class="text-end font-medium whitespace-nowrap" x-text="'₹'+Number(i.amount).toLocaleString('en-IN',{minimumFractionDigits:2})"></td>
+                        <td class="text-end whitespace-nowrap">
+                            <template x-if="i.balance>0">
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="font-semibold text-warning" x-text="'₹'+Number(i.balance).toLocaleString('en-IN',{minimumFractionDigits:2})"></span>
+                                    <div class="progress progress-sm w-16">
+                                        <div class="progress-bar" :style="'width:'+Math.max(0,Math.min(100,((i.amount-i.balance)/i.amount)*100))+'%'"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <span x-show="i.balance===0" class="text-success text-xs">
+                                <i class="icon-circle-check"></i> Paid
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge" :class="{'badge-secondary':i.status==='draft','badge-primary':i.status==='sent','badge-warning':i.status==='partial','badge-success':i.status==='paid','badge-danger':i.status==='overdue'}" x-text="i.status.charAt(0).toUpperCase()+i.status.slice(1)"></span>
+                        </td>
+                        <td>
+                            <div class="dropdown" x-data="{open:false}" @click.stop @click.outside="open=false">
+                                <button class="btn btn-ghost btn-icon btn-sm" @click="open=!open">
+                                    <i class="icon-ellipsis-vertical"></i>
+                                </button>
+                                <div class="dropdown-menu is-end" x-show="open" x-transition x-cloak>
+                                    <a :href="`{% url 'invoice_detail' 0 %}`.replace('/0/', `/${i.id}/`)+'?type=sales_invoice'" class="dropdown-item"><i class="icon-eye"></i> View</a>
+                                    <a :href="`{% url 'edit_sales_invoice' 0 %}`.replace('/0/', `/${i.id}/`)" class="dropdown-item"><i class="icon-edit"></i> Edit</a>
+                                    <button class="dropdown-item" @click="open=false;recordPayment(i.id)"><i class="icon-wallet"></i> Record Payment</button>
+                                    <button class="dropdown-item" @click="open=false;sendInvoice(i.id)"><i class="icon-send"></i> Send</button>
+                                    <button class="dropdown-item" @click="open=false;printPDF(i.id)"><i class="icon-printer"></i> Print PDF</button>
+                                    <button class="dropdown-item" @click="open=false;duplicateInvoice(i.id)"><i class="icon-copy"></i> Duplicate</button>
+                                    <div class="dropdown-divider"></div>
+                                    <button class="dropdown-item is-danger" @click="open=false;remove(i.id)"><i class="icon-trash-2"></i> Delete</button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </template>
+                <tr x-show="!paged.length" x-cloak>
+                    <td colspan="8"><div class="empty">No invoices found</div></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty py-12" x-show="filtered.length===0" x-cloak>No invoices found.</div>
+
+    <div class="card-footer flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">Showing <span x-text="from+'–'+to"></span> of <span x-text="filtered.length"></span> invoices</p>
+        <nav class="pagination">
+            <button class="page-link" :class="page===1&&'is-disabled'" @click="page=Math.max(1,page-1)"><i class="icon-chevron-left"></i></button>
+            <template x-for="n in pages" :key="n"><button class="page-link" :class="n===page&&'is-active'" @click="page=n" x-text="n"></button></template>
+            <button class="page-link" :class="page===pages&&'is-disabled'" @click="page=Math.min(pages,page+1)"><i class="icon-chevron-right"></i></button>
+        </nav>
+    </div>
+</section>
+
+<script>
+const dummyInvoices = [
+    {id:6,number:'INV-2024-00006',client:'Sharma & Associates',email:'ca@sharmaassoc.com',gstin:'',issued:'2026-12-23',due:'2027-01-22',amount:112100,balance:112100,status:'draft'},
+    {id:5,number:'INV-2024-00005',client:'Reliance Jio Infocomm',email:'enterprise@jio.com',gstin:'',issued:'2026-12-18',due:'2027-01-17',amount:466100,balance:466100,status:'sent'},
+    {id:4,number:'INV-2024-00004',client:'Zoho Corporation',email:'billing@zoho.com',gstin:'',issued:'2026-12-08',due:'2027-01-07',amount:94400,balance:94400,status:'sent'},
+    {id:3,number:'INV-2024-00003',client:'Amazon Web Services',email:'aws-billing@amazon.com',gstin:'',issued:'2026-11-28',due:'2026-12-28',amount:141600,balance:84960,status:'overdue'},
+    {id:2,number:'INV-2024-00002',client:'Google Cloud India',email:'invoices@google.com',gstin:'',issued:'2026-11-13',due:'2026-12-13',amount:383500,balance:0,status:'paid'},
+    {id:1,number:'INV-2024-00001',client:'Microsoft India',email:'billing@microsoft.in',gstin:'',issued:'2026-10-29',due:'2026-11-28',amount:236000,balance:0,status:'paid'},
+    {id:8,number:'INV-2024-00008',client:'Google Cloud India',email:'invoices@google.com',gstin:'',issued:'2026-10-14',due:'2026-11-13',amount:212400,balance:0,status:'paid'},
+    {id:7,number:'INV-2024-00007',client:'Microsoft India',email:'billing@microsoft.in',gstin:'',issued:'2026-09-29',due:'2026-10-29',amount:64900,balance:0,status:'paid'}
+];
+
+function exportInvoices(rows) {
+    const keys = ['number','client','email','issued','due','amount','balance','status'];
+    const csv = [keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+    a.download = 'invoices.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+</script>
+{% endblock %}

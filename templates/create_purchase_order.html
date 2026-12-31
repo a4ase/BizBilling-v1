@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'vendor_purchase_orders' %}">Purchase Orders</a>
+            <span aria-current="page">New Purchase Order</span>
+        </nav>
+        <h1 class="kv-page-title">New Purchase Order</h1>
+        <p class="text-sm text-muted">Create a new order for a vendor.</p>
+    </div>
+</div>
+
+<form novalidate x-data="purchaseOrderBuilder()" @submit.prevent="send()">
+    <div class="grid gap-4">
+
+        <!-- Vendor & Order Details -->
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Vendor & Order Details</h2>
+    </div>
+    <div class="card-body grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+            <label class="label" for="po-vendor">Vendor <span class="text-danger">*</span></label>
+            <select id="po-vendor" class="select" x-model="vendorId" @change="errors.vendor=''">
+                <option value="">Select vendor…</option>
+                <template x-for="v in vendors" :key="v.id">
+                    <option :value="v.id" x-text="v.name"></option>
+                </template>
+            </select>
+            <p class="hint hint-error" x-show="errors.vendor" x-text="errors.vendor"></p>
+        </div>
+        <div>
+            <label class="label" for="po-date">Order Date <span class="text-danger">*</span></label>
+            <input id="po-date" type="date" class="input" x-model="orderDate">
+        </div>
+        <div>
+            <label class="label" for="po-delivery">Expected Delivery</label>
+            <input id="po-delivery" type="date" class="input" x-model="deliveryDate">
+        </div>
+        <div>
+            <label class="label" for="po-currency">Currency <span class="text-danger">*</span></label>
+            <select id="po-currency" class="select" x-model="currency">
+                <option value="INR">INR — Indian Rupee</option>
+                <option value="USD">USD — US Dollar</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="GBP">GBP — British Pound</option>
+            </select>
+        </div>
+        <div>
+            <label class="label" for="po-terms">Payment Terms</label>
+            <input id="po-terms" type="text" class="input" x-model="paymentTerms" placeholder="e.g. Net 30">
+        </div>
+        <div class="sm:col-span-2">
+            <label class="label" for="po-address">Delivery Address</label>
+            <textarea id="po-address" class="textarea" rows="2" x-model="deliveryAddress" placeholder="Delivery address…"></textarea>
+        </div>
+    </div>
+</section>
+
+        <!-- Line Items -->
+<section class="card">
+    <div class="card-header flex-wrap gap-2">
+        <h2 class="card-title">Line Items</h2>
+        <button type="button" class="btn btn-primary btn-sm" @click="addItem()">
+            <i class="icon-plus"></i> Add Item
+        </button>
+    </div>
+    <div class="table-wrap relative">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item / Description</th>
+                    <th>Unit</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Tax %</th>
+                    <th class="text-end">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="(l,i) in items" :key="l.id">
+                    <tr>
+                        <td class="min-w-48">
+                            <input class="input input-sm" placeholder="Item name *" x-model="l.name">
+                            <input class="input input-sm mt-1" placeholder="Description (optional)" x-model="l.description">
+                        </td>
+                        <td>
+                            <select class="select input-sm w-20" x-model="l.unit">
+                                <option value="pcs">pcs</option>
+                                <option value="kg">kg</option>
+                                <option value="box">box</option>
+                                <option value="ltr">ltr</option>
+                                <option value="set">set</option>
+                                <option value="hrs">hrs</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" min="1" class="input input-sm w-20 text-end" x-model.number="l.qty">
+                        </td>
+                        <td>
+                            <input type="number" min="0" class="input input-sm w-24 text-end" x-model.number="l.rate">
+                        </td>
+                        <td>
+                            <select class="select input-sm w-20" x-model.number="l.taxRate">
+                                <option value="0">0%</option>
+                                <option value="5">5%</option>
+                                <option value="12">12%</option>
+                                <option value="18">18%</option>
+                                <option value="28">28%</option>
+                            </select>
+                        </td>
+                        <td class="text-end font-medium whitespace-nowrap tnum" x-text="money(lineTotal(l))"></td>
+                        <td>
+                            <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Remove item" :disabled="items.length===1" @click="items.splice(i,1)">
+                                <i class="icon-trash-2"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+            <tfoot>
+                <tr class="bg-surface-2">
+                    <td colspan="5" class="px-5 py-2.5 text-end text-muted">Subtotal</td>
+                    <td class="px-5 py-2.5 text-end tnum" x-text="money(subtotal)"></td>
+                    <td></td>
+                </tr>
+                <tr class="bg-surface-2">
+                    <td colspan="5" class="px-5 py-2.5 text-end text-muted">Tax</td>
+                    <td class="px-5 py-2.5 text-end tnum" x-text="money(tax)"></td>
+                    <td></td>
+                </tr>
+                <tr class="bg-surface-2 border-t border-line">
+                    <td colspan="5" class="px-5 py-3 text-end font-semibold">Total (<span x-text="currency"></span>)</td>
+                    <td class="px-5 py-3 text-end text-base font-semibold tnum" x-text="money(total)"></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+        <!-- Notes & Terms -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Notes & Terms</h2>
+            </div>
+            <div class="card-body grid gap-4">
+                <div>
+                    <label class="label" for="po-notes">Notes</label>
+                    <textarea id="po-notes" class="textarea" rows="3" x-model="notes" placeholder="Internal notes…"></textarea>
+                </div>
+                <div>
+                    <label class="label" for="po-conditions">Terms & Conditions</label>
+                    <textarea id="po-conditions" class="textarea" rows="3" x-model="terms" placeholder="Payment terms, delivery terms…"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-2">
+            <a href="{% url 'vendor_purchase_orders' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="icon-plus"></i> Create Purchase Order
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+function purchaseOrderBuilder() {
+    return {
+        vendors: [
+            {id:1,name:'Microsoft India'},
+            {id:2,name:'Google Cloud India'},
+            {id:3,name:'Amazon Web Services'}
+        ],
+        vendorId:'',
+        orderDate:'2026-12-31',
+        deliveryDate:'',
+        currency:'INR',
+        paymentTerms:'',
+        deliveryAddress:'',
+        notes:'',
+        terms:'',
+        errors:{vendor:''},
+        items:[
+            {id:1,name:'',description:'',unit:'pcs',qty:1,rate:0,taxRate:0}
+        ],
+        get subtotal() {
+            return this.items.reduce((s,l)=>s+(Number(l.qty)||0)*(Number(l.rate)||0),0);
+        },
+        get tax() {
+            return this.items.reduce((s,l)=>s+this.lineTax(l),0);
+        },
+        get total() {
+            return this.subtotal+this.tax;
+        },
+        lineTax(l) {
+            return (Number(l.qty)||0)*(Number(l.rate)||0)*(Number(l.taxRate)||0)/100;
+        },
+        lineTotal(l) {
+            return (Number(l.qty)||0)*(Number(l.rate)||0)+this.lineTax(l);
+        },
+        money(v) {
+            return new Intl.NumberFormat('en-IN',{style:'currency',currency:this.currency}).format(v||0);
+        },
+        addItem() {
+            this.items.push({id:Date.now(),name:'',description:'',unit:'pcs',qty:1,rate:0,taxRate:0});
+        },
+        send() {
+            if (!this.vendorId) {
+                this.errors.vendor='Please select a vendor.';
+                this.$store.toasts.push({title:'Vendor missing',text:'Please select a vendor.',type:'danger'});
+                return;
+            }
+            if (!this.items.some(l=>l.name.trim())) {
+                this.$store.toasts.push({title:'No items',text:'Please add at least one item.',type:'warning'});
+                return;
+            }
+            this.$store.toasts.push({title:'Form validated',text:'Backend save API needs to be connected.',type:'info'});
+        }
+    };
+}
+</script>
+
+{% endblock %}

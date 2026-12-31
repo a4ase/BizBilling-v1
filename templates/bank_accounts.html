@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Banking</span>
+        </nav>
+        <h1 class="kv-page-title">Banking</h1>
+        <p class="kv-page-desc">Manage bank accounts and transactions</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-secondary">
+            <i class="icon-refresh-cw"></i> Reconcile
+        </button>
+<a href="{% url 'create_bank_account' %}" class="btn btn-primary">
+    <i class="icon-plus"></i> Add Account
+</a>
+    </div>
+</div>
+
+<!-- Total Bank Balance -->
+<section class="card card-body mb-4 bg-primary text-white">
+    <p class="text-sm opacity-80">Total Bank Balance</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight tnum mt-1 text-white">
+        ₹48,44,470.00
+    </h2>
+    <p class="text-sm opacity-80 mt-2">4 accounts connected</p>
+</section>
+
+<!-- Bank Account Cards -->
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+    <!-- HDFC Bank -->
+    <a href="{% url 'bank_account_detail' 1 %}" class="card card-body block hover:border-primary">
+    <div class="flex items-start justify-between gap-3">
+        <span class="ibox ibox-info"><i class="icon-landmark"></i></span>
+        <span class="badge badge-success">current</span>
+    </div>
+    <h2 class="mt-3 font-semibold tracking-tight">HDFC Bank</h2>
+    <p class="text-sm text-muted">****5678</p>
+    <div class="border-t border-line mt-3 pt-3">
+        <p class="text-xs text-muted">Current Balance</p>
+        <h3 class="text-xl font-bold tnum mt-1">₹31,87,450.00</h3>
+    </div>
+</a>
+
+<a href="{% url 'bank_account_detail' 2 %}" class="card card-body block hover:border-primary">
+    <div class="flex items-start justify-between gap-3">
+        <span class="ibox ibox-info"><i class="icon-landmark"></i></span>
+        <span class="badge badge-success">savings</span>
+    </div>
+    <h2 class="mt-3 font-semibold tracking-tight">SBI</h2>
+    <p class="text-sm text-muted">****2345</p>
+    <div class="border-t border-line mt-3 pt-3">
+        <p class="text-xs text-muted">Current Balance</p>
+        <h3 class="text-xl font-bold tnum mt-1">₹6,87,320.00</h3>
+    </div>
+</a>
+
+<a href="{% url 'bank_account_detail' 3 %}" class="card card-body block hover:border-primary">
+    <div class="flex items-start justify-between gap-3">
+        <span class="ibox ibox-info"><i class="icon-landmark"></i></span>
+        <span class="badge badge-success">current</span>
+    </div>
+    <h2 class="mt-3 font-semibold tracking-tight">Axis Bank</h2>
+    <p class="text-sm text-muted">****0123</p>
+    <div class="border-t border-line mt-3 pt-3">
+        <p class="text-xs text-muted">Current Balance</p>
+        <h3 class="text-xl font-bold tnum mt-1">₹9,45,200.00</h3>
+    </div>
+</a>
+
+<a href="{% url 'bank_account_detail' 4 %}" class="card card-body block hover:border-primary">
+    <div class="flex items-start justify-between gap-3">
+        <span class="ibox ibox-info"><i class="icon-landmark"></i></span>
+        <span class="badge badge-success">cash</span>
+    </div>
+    <h2 class="mt-3 font-semibold tracking-tight">Cash</h2>
+    <p class="text-sm text-muted">****0000</p>
+    <div class="border-t border-line mt-3 pt-3">
+        <p class="text-xs text-muted">Current Balance</p>
+        <h3 class="text-xl font-bold tnum mt-1">₹24,500.00</h3>
+    </div>
+</a>
+    <!-- Add Bank Account -->
+<a href="{% url 'create_bank_account' %}" class="card card-body flex flex-col items-center justify-center min-h-48 border border-dashed border-line text-muted hover:border-primary hover:text-primary">
+    <i class="icon-plus text-3xl"></i>
+    <span class="mt-2 font-medium">Add Bank Account</span>
+</a>
+
+</div>
+
+<section class="card mt-4">
+    <div class="card-header flex items-center justify-between">
+        <div>
+            <h2 class="card-title">Recent Transactions</h2>
+            <p class="card-desc">Latest bank account transactions</p>
+        </div>
+        <a href="{% url 'banking_transactions' %}" class="btn btn-secondary btn-sm">View All <i class="icon-arrow-right"></i></a>
+    </div>
+
+    <div class="card-body">
+        <table class="w-full text-sm max-sm:block">
+            <thead class="max-sm:sr-only">
+                <tr class="text-start text-xs text-muted">
+                    <th class="pb-2 text-start font-medium">Date</th>
+                    <th class="pb-2 text-start font-medium">Description</th>
+                    <th class="pb-2 text-start font-medium">Account</th>
+                    <th class="pb-2 text-end font-medium">Amount</th>
+                    <th class="pb-2 text-end font-medium">Status</th>
+                </tr>
+            </thead>
+            <tbody class="max-sm:block max-sm:space-y-3">
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">29/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Interest income - FD</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹15,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">28/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Bank charges - November</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹5,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">26/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">INV-2024-00008 payment - TCS Phase 1</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹2,12,400.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">23/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Salary disbursement - November 2024</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹3,50,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">20/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">INV-2024-00007 payment - Reliance Q2</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹85,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">15/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Office rent - November 2024</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹28,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">12/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Google Ads payment</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹45,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">08/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">HDFC Bank - Project advance</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹12,00,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">05/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">AWS invoice payment</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹41,300.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">02/12/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Salary disbursement - October 2024</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹3,50,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">30/11/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">INV-2024-00003 partial - Infosys</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹48,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">22/11/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Microsoft India - Bill payment</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹59,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">17/11/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">INV-2024-00002 payment - TCS</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹2,95,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">10/11/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">Advance salary payment - October</td>
+                    <td class="py-2.5 pe-3 text-muted">HDFC Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹50,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-2.5 pe-3 text-muted">02/11/2026</td>
+                    <td class="py-2.5 pe-3 font-medium">INV-2024-00001 payment - Reliance Industries</td>
+                    <td class="py-2.5 pe-3 text-muted">ICICI Bank</td>
+                    <td class="py-2.5 pe-3 text-end font-medium tnum">₹1,77,000.00</td>
+                    <td class="py-2.5 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

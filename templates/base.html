@@ -38,268 +38,117 @@
                 <span class="kv-brand-name">Kuvio</span>
             </a>
 
+            {% with page=request.resolver_match.url_name %}
             <nav class="kv-nav">
                 <div class="kv-nav-title">Overview</div>
                 <ul class="space-y-0.5">
-                    <li x-data="{ open: true }">
-                        <button type="button" class="kv-nav-link is-current" @click="open = !open"
-                            :aria-expanded="open.toString()">
+                    <li>
+                        <a href="{% url 'dashboard' %}" class="kv-nav-link"{% if page == 'dashboard' %} aria-current="page"{% endif %}>
                             <i class="icon-layout-dashboard"></i>
-                            <span class="kv-nav-label">Dashboards</span>
+                            <span class="kv-nav-label">dashboard</span>
+                        </a>
+                    </li>
+                    <li x-data="{ open: {% if page == 'accounts' or page == 'journal_entries' or page == 'ledger' or page == 'trial_balance' or page == 'reconciliation' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-notebook"></i>
+                            <span class="kv-nav-label">Accounts</span>
                             <i class="icon-chevron-right kv-nav-caret"></i>
                         </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="">
-                            <li><a href="index.html" class="kv-nav-link is-active" aria-current="page">Analytics</a>
-                            </li>
-                            <li><a href="dashboard-ecommerce.html" class="kv-nav-link">eCommerce</a></li>
-                            <li><a href="dashboard-crm.html" class="kv-nav-link">CRM</a></li>
-                            <li><a href="dashboard-projects.html" class="kv-nav-link">Projects</a></li>
-                            <li><a href="dashboard-finance.html" class="kv-nav-link">Finance</a></li>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'accounts' %}" class="kv-nav-link"{% if page == 'accounts' %} aria-current="page"{% endif %}><i class="icon-database"></i>Chart of Accounts</a></li>
+                                <li><a href="{% url 'journal_entries' %}" class="kv-nav-link"{% if page == 'journal_entries' %} aria-current="page"{% endif %}><i class="icon-file-text"></i>Journal Entries</a></li>
+                                <li><a href="{% url 'ledger' %}" class="kv-nav-link"{% if page == 'ledger' %} aria-current="page"{% endif %}><i class="icon-clipboard-list"></i>General Ledger</a></li>
+                                <li><a href="{% url 'trial_balance' %}" class="kv-nav-link"{% if page == 'trial_balance' %} aria-current="page"{% endif %}><i class="icon-chart-no-axes-column"></i>Trial Balance</a></li>
+                                <li><a href="{% url 'reconciliation' %}" class="kv-nav-link"{% if page == 'reconciliation' %} aria-current="page"{% endif %}><i class="icon-chart-bar"></i>Reconciliation</a></li>
                         </ul>
                     </li>
-                    <li>
-                        <a href="widgets.html" class="kv-nav-link">
-                            <i class="icon-blocks"></i>
-                            <span class="kv-nav-label">Widgets</span>
-                        </a>
-                    </li>
-                </ul>
-                <div class="kv-nav-title">Apps</div>
-                <ul class="space-y-0.5">
-                    <li>
-                        <a href="app-chat.html" class="kv-nav-link">
-                            <i class="icon-message-circle"></i>
-                            <span class="kv-nav-label">Chat</span>
-                            <span class="kv-nav-badge">4</span> </a>
-                    </li>
-                    <li>
-                        <a href="app-email.html" class="kv-nav-link">
-                            <i class="icon-mail"></i>
-                            <span class="kv-nav-label">Mailbox</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="app-calendar.html" class="kv-nav-link">
-                            <i class="icon-calendar-days"></i>
-                            <span class="kv-nav-label">Calendar</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="app-kanban.html" class="kv-nav-link">
-                            <i class="icon-square-kanban"></i>
-                            <span class="kv-nav-label">Kanban</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="app-todo.html" class="kv-nav-link">
-                            <i class="icon-list-checks"></i>
-                            <span class="kv-nav-label">Tasks</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="app-files.html" class="kv-nav-link">
-                            <i class="icon-folder-open"></i>
-                            <span class="kv-nav-label">File Manager</span>
-                        </a>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-shopping-bag"></i>
-                            <span class="kv-nav-label">eCommerce</span>
+                    <li x-data="{ open: {% if page == 'sales_invoices' or page == 'purchase_invoices' or page == 'credit_notes' or page == 'proforma' or page == 'recurring_invoices' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-receipt"></i>
+                            <span class="kv-nav-label">Invoicing</span>
                             <i class="icon-chevron-right kv-nav-caret"></i>
                         </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="products.html" class="kv-nav-link">Products</a></li>
-                            <li><a href="product-detail.html" class="kv-nav-link">Product Detail</a></li>
-                            <li><a href="product-add.html" class="kv-nav-link">Add Product</a></li>
-                            <li><a href="orders.html" class="kv-nav-link">Orders</a></li>
-                            <li><a href="order-detail.html" class="kv-nav-link">Order Detail</a></li>
-                            <li><a href="customers.html" class="kv-nav-link">Customers</a></li>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'sales_invoices' %}" class="kv-nav-link"{% if page == 'sales_invoices' %} aria-current="page"{% endif %}><i class="icon-file-text"></i>Sales Invoices</a></li>
+                                <li><a href="{% url 'purchase_invoices' %}" class="kv-nav-link"{% if page == 'purchase_invoices' %} aria-current="page"{% endif %}><i class="icon-shopping-cart"></i>Purchase Invoices</a></li>
+                                <li><a href="{% url 'credit_notes' %}" class="kv-nav-link"{% if page == 'credit_notes' %} aria-current="page"{% endif %}><i class="icon-file-minus"></i>Credit Notes</a></li>
+                                <li><a href="{% url 'proforma' %}" class="kv-nav-link"{% if page == 'proforma' %} aria-current="page"{% endif %}><i class="icon-file-plus"></i>Proforma</a></li>
+                                <li><a href="{% url 'recurring_invoices' %}" class="kv-nav-link"{% if page == 'recurring_invoices' %} aria-current="page"{% endif %}><i class="icon-repeat"></i>Recurring</a></li>
                         </ul>
                     </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-receipt-text"></i>
-                            <span class="kv-nav-label">Invoices</span>
+                    <li x-data="{ open: {% if page == 'bank_accounts' or page == 'banking_transactions' or page == 'banking_reconciliation' or page == 'banking_transfers' or page == 'bank_account_detail' or page == 'create_bank_account' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-landmark"></i>
+                            <span class="kv-nav-label">Banking</span>
                             <i class="icon-chevron-right kv-nav-caret"></i>
                         </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="invoices.html" class="kv-nav-link">Invoice List</a></li>
-                            <li><a href="invoice-detail.html" class="kv-nav-link">Invoice Detail</a></li>
-                            <li><a href="invoice-create.html" class="kv-nav-link">Create Invoice</a></li>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'bank_accounts' %}" class="kv-nav-link"{% if page == 'bank_accounts' %} aria-current="page"{% endif %}><i class="icon-wallet"></i>Bank Accounts</a></li>
+                                <li><a href="{% url 'banking_transactions' %}" class="kv-nav-link"{% if page == 'banking_transactions' %} aria-current="page"{% endif %}><i class="icon-arrow-left-right"></i>Transactions</a></li>
+                                <li><a href="{% url 'banking_reconciliation' %}" class="kv-nav-link"{% if page == 'banking_reconciliation' %} aria-current="page"{% endif %}><i class="icon-scale"></i>Reconciliation</a></li>
+                                <li><a href="{% url 'banking_transfers' %}" class="kv-nav-link"{% if page == 'banking_transfers' %} aria-current="page"{% endif %}><i class="icon-repeat"></i>Fund Transfers</a></li>
                         </ul>
                     </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
+                    <li x-data="{ open: {% if page == 'vendors' or page == 'vendor_purchase_orders' or page == 'vendor_payments' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-store"></i>
+                            <span class="kv-nav-label">Vendors</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'vendors' %}" class="kv-nav-link"{% if page == 'vendors' %} aria-current="page"{% endif %}><i class="icon-users"></i>All Vendors</a></li>
+                                <li><a href="{% url 'vendor_purchase_orders' %}" class="kv-nav-link"{% if page == 'vendor_purchase_orders' %} aria-current="page"{% endif %}><i class="icon-shopping-cart"></i>Purchase Orders</a></li>
+                                <li><a href="{% url 'vendor_payments' %}" class="kv-nav-link"{% if page == 'vendor_payments' %} aria-current="page"{% endif %}><i class="icon-wallet"></i>Payments Due</a></li>
+                        </ul>
+                    </li>
+                    <li x-data="{ open: {% if page == 'customers' or page == 'customer_outstanding' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
                             <i class="icon-users"></i>
-                            <span class="kv-nav-label">Users</span>
+                            <span class="kv-nav-label">Customers</span>
                             <i class="icon-chevron-right kv-nav-caret"></i>
                         </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="users.html" class="kv-nav-link">User List</a></li>
-                            <li><a href="user-profile.html" class="kv-nav-link">User Profile</a></li>
-                            <li><a href="roles.html" class="kv-nav-link">Roles &amp; Permissions</a></li>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'customers' %}" class="kv-nav-link"{% if page == 'customers' %} aria-current="page"{% endif %}><i class="icon-users"></i>All Customers</a></li>
+                                <li><a href="{% url 'customer_outstanding' %}" class="kv-nav-link"{% if page == 'customer_outstanding' %} aria-current="page"{% endif %}><i class="icon-wallet"></i>Outstanding</a></li>
                         </ul>
                     </li>
-                </ul>
-                <div class="kv-nav-title">Pages</div>
-                <ul class="space-y-0.5">
+                    <li x-data="{ open: {% if page == 'profit_loss_report' or page == 'balance_sheet' or page == 'cash_flow_report' or page == 'financial_reports' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-chart-no-axes-combined"></i>
+                            <span class="kv-nav-label">Reports</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'profit_loss_report' %}" class="kv-nav-link"{% if page == 'profit_loss_report' %} aria-current="page"{% endif %}><i class="icon-chart-line"></i>P&L Statement</a></li>
+                                <li><a href="{% url 'balance_sheet' %}" class="kv-nav-link"{% if page == 'balance_sheet' %} aria-current="page"{% endif %}><i class="icon-scale"></i>Balance Sheet</a></li>
+                                <li><a href="{% url 'cash_flow_report' %}" class="kv-nav-link"{% if page == 'cash_flow_report' %} aria-current="page"{% endif %}><i class="icon-wallet"></i>Cash Flow</a></li>
+                                <li><a href="{% url 'financial_reports' %}" class="kv-nav-link"{% if page == 'financial_reports' %} aria-current="page"{% endif %}><i class="icon-file-chart-line"></i>Financial Reports</a></li>
+                        </ul>
+                    </li>
                     <li>
-                        <a href="settings.html" class="kv-nav-link">
+                        <a href="{% url 'ai_page' %}" class="kv-nav-link"{% if page == 'ai_page' %} aria-current="page"{% endif %}>
+                            <i class="icon-bot"></i>
+                            <span class="kv-nav-label">AI Assistant</span>
+                            <span class="kv-nav-badge">New</span>
+                        </a>
+                    </li>
+                    <li x-data="{ open: {% if page == 'settings_page' or page == 'settings_users' or page == 'settings_permissions' or page == 'settings_notifications' or page == 'settings_audit' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
                             <i class="icon-settings"></i>
-                            <span class="kv-nav-label">Account Settings</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="pricing.html" class="kv-nav-link">
-                            <i class="icon-badge-dollar-sign"></i>
-                            <span class="kv-nav-label">Pricing</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="faq.html" class="kv-nav-link">
-                            <i class="icon-circle-help"></i>
-                            <span class="kv-nav-label">FAQ</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="notifications.html" class="kv-nav-link">
-                            <i class="icon-bell"></i>
-                            <span class="kv-nav-label">Notifications</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="timeline.html" class="kv-nav-link">
-                            <i class="icon-history"></i>
-                            <span class="kv-nav-label">Activity Timeline</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="search-results.html" class="kv-nav-link">
-                            <i class="icon-search"></i>
-                            <span class="kv-nav-label">Search Results</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="changelog.html" class="kv-nav-link">
-                            <i class="icon-git-commit-horizontal"></i>
-                            <span class="kv-nav-label">Changelog</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="blank.html" class="kv-nav-link">
-                            <i class="icon-file"></i>
-                            <span class="kv-nav-label">Starter Page</span>
-                        </a>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-lock-keyhole"></i>
-                            <span class="kv-nav-label">Authentication</span>
+                            <span class="kv-nav-label">Settings</span>
                             <i class="icon-chevron-right kv-nav-caret"></i>
                         </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="auth-login.html" class="kv-nav-link">Sign In</a></li>
-                            <li><a href="auth-login-split.html" class="kv-nav-link">Sign In (Split)</a></li>
-                            <li><a href="auth-register.html" class="kv-nav-link">Sign Up</a></li>
-                            <li><a href="auth-forgot.html" class="kv-nav-link">Forgot Password</a></li>
-                            <li><a href="auth-reset.html" class="kv-nav-link">Reset Password</a></li>
-                            <li><a href="auth-verify.html" class="kv-nav-link">Two-Step Verification</a></li>
-                            <li><a href="auth-lock.html" class="kv-nav-link">Lock Screen</a></li>
-                        </ul>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-triangle-alert"></i>
-                            <span class="kv-nav-label">Utility</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="error-404.html" class="kv-nav-link">404 Not Found</a></li>
-                            <li><a href="error-500.html" class="kv-nav-link">500 Server Error</a></li>
-                            <li><a href="maintenance.html" class="kv-nav-link">Maintenance</a></li>
-                            <li><a href="coming-soon.html" class="kv-nav-link">Coming Soon</a></li>
-                        </ul>
-                    </li>
-                </ul>
-                <div class="kv-nav-title">Components</div>
-                <ul class="space-y-0.5">
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-component"></i>
-                            <span class="kv-nav-label">UI Elements</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="ui-buttons.html" class="kv-nav-link">Buttons</a></li>
-                            <li><a href="ui-badges.html" class="kv-nav-link">Badges</a></li>
-                            <li><a href="ui-alerts.html" class="kv-nav-link">Alerts</a></li>
-                            <li><a href="ui-cards.html" class="kv-nav-link">Cards</a></li>
-                            <li><a href="ui-avatars.html" class="kv-nav-link">Avatars</a></li>
-                            <li><a href="ui-dropdowns.html" class="kv-nav-link">Dropdowns</a></li>
-                            <li><a href="ui-modals.html" class="kv-nav-link">Modals &amp; Drawers</a></li>
-                            <li><a href="ui-tabs.html" class="kv-nav-link">Tabs</a></li>
-                            <li><a href="ui-accordion.html" class="kv-nav-link">Accordion</a></li>
-                            <li><a href="ui-tooltips.html" class="kv-nav-link">Tooltips &amp; Popovers</a></li>
-                            <li><a href="ui-progress.html" class="kv-nav-link">Progress &amp; Loaders</a></li>
-                            <li><a href="ui-pagination.html" class="kv-nav-link">Pagination &amp; Breadcrumb</a></li>
-                            <li><a href="ui-toasts.html" class="kv-nav-link">Toasts</a></li>
-                            <li><a href="ui-empty-states.html" class="kv-nav-link">Empty States</a></li>
-                            <li><a href="ui-typography.html" class="kv-nav-link">Typography</a></li>
-                            <li><a href="ui-colors.html" class="kv-nav-link">Colors</a></li>
-                            <li><a href="ui-icons.html" class="kv-nav-link">Icons</a></li>
-                        </ul>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-text-cursor-input"></i>
-                            <span class="kv-nav-label">Forms</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="form-elements.html" class="kv-nav-link">Form Elements</a></li>
-                            <li><a href="form-layouts.html" class="kv-nav-link">Form Layouts</a></li>
-                            <li><a href="form-validation.html" class="kv-nav-link">Validation</a></li>
-                            <li><a href="form-wizard.html" class="kv-nav-link">Wizard</a></li>
-                            <li><a href="form-upload.html" class="kv-nav-link">File Upload</a></li>
-                            <li><a href="form-advanced.html" class="kv-nav-link">Advanced Inputs</a></li>
-                        </ul>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-table-2"></i>
-                            <span class="kv-nav-label">Tables</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="table-basic.html" class="kv-nav-link">Basic Tables</a></li>
-                            <li><a href="table-data.html" class="kv-nav-link">Data Table</a></li>
-                        </ul>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-chart-column"></i>
-                            <span class="kv-nav-label">Charts</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="chart-line.html" class="kv-nav-link">Line &amp; Area</a></li>
-                            <li><a href="chart-bar.html" class="kv-nav-link">Bar &amp; Column</a></li>
-                            <li><a href="chart-pie.html" class="kv-nav-link">Pie &amp; Radial</a></li>
-                            <li><a href="chart-mixed.html" class="kv-nav-link">Mixed &amp; Others</a></li>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                                <li><a href="{% url 'settings_page' %}" class="kv-nav-link"{% if page == 'settings_page' %} aria-current="page"{% endif %}><i class="icon-settings"></i>General</a></li>
+                                <li><a href="{% url 'settings_users' %}" class="kv-nav-link"{% if page == 'settings_users' %} aria-current="page"{% endif %}><i class="icon-users"></i>Users & Roles</a></li>
+                                <li><a href="{% url 'settings_permissions' %}" class="kv-nav-link"{% if page == 'settings_permissions' %} aria-current="page"{% endif %}><i class="icon-shield-check"></i>Permissions</a></li>
+                                <li><a href="{% url 'settings_notifications' %}" class="kv-nav-link"{% if page == 'settings_notifications' %} aria-current="page"{% endif %}><i class="icon-bell"></i>Notifications</a></li>
+                                <li><a href="{% url 'settings_audit' %}" class="kv-nav-link"{% if page == 'settings_audit' %} aria-current="page"{% endif %}><i class="icon-clipboard-list"></i>Audit Log</a></li>
                         </ul>
                     </li>
                 </ul>
             </nav>
+            {% endwith %}
 
             <div class="kv-side-foot">
                 <a href="docs/index.html" class="kv-nav-link">
@@ -402,23 +251,28 @@
                                 <div class="font-medium">Elif Demir</div>
                                 <div class="text-xs text-muted truncate">elif.demir@northwind.example</div>
                             </div>
-                            <div class="dropdown-divider"></div>
-                            <a href="user-profile.html" class="dropdown-item"><i class="icon-user"></i>Profile</a>
-                            <a href="settings.html" class="dropdown-item"><i class="icon-settings"></i>Settings</a>
-                            <a href="pricing.html" class="dropdown-item"><i class="icon-credit-card"></i>Billing</a>
-                            <a href="faq.html" class="dropdown-item"><i class="icon-life-buoy"></i>Support</a>
-                            <div class="dropdown-divider"></div>
-                            <a href="auth-login.html" class="dropdown-item is-danger"><i class="icon-log-out"></i>Sign
-                                out</a>
+<div class="dropdown-divider"></div>
+<a href="#" class="dropdown-item"><i class="icon-user"></i>Profile</a>
+<a href="{% url 'settings_page' %}" class="dropdown-item"><i class="icon-settings"></i>Settings</a>
+<a href="#" class="dropdown-item"><i class="icon-credit-card"></i>Billing</a>
+<a href="#" class="dropdown-item"><i class="icon-life-buoy"></i>Support</a>
+<div class="dropdown-divider"></div>
+<a href="#" class="dropdown-item is-danger">
+    <i class="icon-log-out"></i>Sign out
+</a>
                         </div>
                     </div>
                 </div>
             </header>
+      <main class="kv-content">
+<div x-data="dataTable({ rows: window.KuvioUsers, perPage: 8, searchKeys: ['name', 'email', 'role'] })">
+<div x-data="{ open: false, f: { name: '', email: '', role: 'Editor' }, err: false, palette: ['a','b','c','d','e','f'] }">
 
 
               {% block content %} {% endblock %}
-
-
+</div>
+</div>
+      </main>
             <footer class="kv-footer">
                 <span>© 2026 Kuvio. All rights reserved.</span>
                 <span class="flex items-center gap-4"><a href="faq.html" class="hover:text-fg">Support</a><a

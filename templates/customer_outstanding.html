@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head flex items-center justify-between">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Outstanding Receivables</span>
+        </nav>
+        <h1 class="kv-page-title">Outstanding Receivables</h1>
+        <p class="kv-page-desc">Customers with unpaid invoices</p>
+    </div>
+    <div class="text-end">
+        <p class="text-muted">Total Outstanding</p>
+        <h2 class="text-danger text-2xl font-bold tnum">₹7,57,560.00</h2>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>GST Number</th>
+                        <th>City</th>
+                        <th class="text-end">Outstanding</th>
+                        <th>Risk</th>
+                    </tr>
+                </thead>
+<tbody>
+    <tr onclick="window.location.href=`{% url 'customer_details' 1 %}`" class="cursor-pointer">
+        <td>
+            <div class="font-medium">Infosys Limited</div>
+            <div class="text-muted text-sm">finance@infosys.com</div>
+        </td>
+        <td>29AABCI1681B1ZN</td>
+        <td>—</td>
+        <td class="text-end text-danger font-medium tnum">₹84,960.00</td>
+        <td><span class="badge badge-dot badge-success">Low</span></td>
+    </tr>
+    <tr onclick="window.location.href=`{% url 'customer_details' 2 %}`" class="cursor-pointer">
+        <td>
+            <div class="font-medium">Wipro Limited</div>
+            <div class="text-muted text-sm">accounts@wipro.com</div>
+        </td>
+        <td>29AAACW0456F1ZK</td>
+        <td>—</td>
+        <td class="text-end text-danger font-medium tnum">₹94,400.00</td>
+        <td><span class="badge badge-dot badge-success">Low</span></td>
+    </tr>
+    <tr onclick="window.location.href=`{% url 'customer_details' 3 %}`" class="cursor-pointer">
+        <td>
+            <div class="font-medium">HDFC Bank Limited</div>
+            <div class="text-muted text-sm">vendor@hdfcbank.com</div>
+        </td>
+        <td>27AAAAH0148L1ZX</td>
+        <td>—</td>
+        <td class="text-end text-danger font-medium tnum">₹4,66,100.00</td>
+        <td><span class="badge badge-dot badge-warning">Medium</span></td>
+    </tr>
+    <tr onclick="window.location.href=`{% url 'customer_details' 4 %}`" class="cursor-pointer">
+        <td>
+            <div class="font-medium">Mahindra &amp; Mahindra</div>
+            <div class="text-muted text-sm">payments@mahindra.com</div>
+        </td>
+        <td>27AABCM1852P1ZL</td>
+        <td>—</td>
+        <td class="text-end text-danger font-medium tnum">₹1,12,100.00</td>
+        <td><span class="badge badge-dot badge-warning">Medium</span></td>
+    </tr>
+</tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

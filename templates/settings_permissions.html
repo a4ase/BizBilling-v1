@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div x-data="rolesPage()">
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <a href="{% url 'settings_users' %}">Users</a>
+                <span aria-current="page">Roles & Permissions</span>
+            </nav>
+            <h1 class="kv-page-title">Roles & Permissions</h1>
+            <p class="kv-page-desc">Control what each role can see and do across modules.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-primary" @click="edit(null)">
+                <i class="icon-plus"></i> New Role
+            </button>
+        </div>
+    </div>
+<!-- Stats -->
+<!-- <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox"><i class="icon-shield"></i></span>
+        <div>
+            <div class="stat-value" x-text="roles.length"></div>
+            <div class="stat-label">Total Roles</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-info"><i class="icon-key"></i></span>
+        <div>
+            <div class="stat-value">53</div>
+            <div class="stat-label">Defined Permissions</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-success"><i class="icon-users"></i></span>
+        <div>
+            <div class="stat-value" x-text="users.filter(u => u.roles.length).length + ' / ' + users.length"></div>
+            <div class="stat-label">Users with Roles</div>
+        </div>
+    </div>
+</div> -->
+    <!-- Tabs -->
+    <div class="mb-6 inline-flex gap-1 rounded-xl border border-line p-1">
+        <button type="button" class="btn btn-sm" :class="tab === 'roles' ? 'btn-secondary' : 'btn-ghost'" @click="tab = 'roles'"><i class="icon-shield"></i> Roles</button>
+        <button type="button" class="btn btn-sm" :class="tab === 'matrix' ? 'btn-secondary' : 'btn-ghost'" @click="tab = 'matrix'"><i class="icon-key"></i> Permission Matrix</button>
+        <button type="button" class="btn btn-sm" :class="tab === 'access' ? 'btn-secondary' : 'btn-ghost'" @click="tab = 'access'"><i class="icon-user-check"></i> User Access</button>
+    </div>
+
+    <!-- Role cards -->
+    <div x-show="tab === 'roles'">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <template x-for="r in roles" :key="r.id">
+                <article class="card card-body flex flex-col">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="ibox"><i :class="'icon-' + r.icon"></i></span>
+                        <span class="badge badge-outline" x-show="r.locked"><i class="icon-lock"></i>System role</span>
+                    </div>
+                    <h2 class="mt-3 font-semibold" x-text="r.name"></h2>
+                    <p class="mt-1 flex-1 text-sm text-muted" x-text="r.desc"></p>
+                    <div class="mt-4">
+                        <div class="mb-1.5 flex items-center justify-between text-xs text-muted"><span>Access level</span><span class="tnum" x-text="summary(r) + '%'"></span></div>
+                        <div class="progress progress-sm"><div class="progress-bar" :style="'width:' + summary(r) + '%'"></div></div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between border-t border-line pt-4">
+                        <div class="flex items-center gap-2">
+                            <span class="avatar-stack"><template x-for="(m, i) in r.members.slice(0, 4)" :key="m + i"><span class="avatar avatar-sm" :class="'avatar-' + tones[(i + r.name.length) % 6]" x-text="m"></span></template></span>
+                            <span class="text-xs text-muted" x-text="r.count ? r.count + (r.count === 1 ? ' member' : ' members') : 'No members'"></span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" @click="edit(r)"><i class="icon-pencil"></i>Edit</button>
+                    </div>
+                </article>
+            </template>
+        </div>
+    </div>
+
+    <!-- Matrix -->
+    <div x-show="tab === 'matrix'" x-cloak>
+        <section class="card mt-4">
+            <div class="card-header"><div><h2 class="card-title">Permission matrix</h2><p class="card-desc">Modules a role can access. Click “Edit” on a role to change its permissions.</p></div></div>
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th class="min-w-48">Module</th>
+                            <template x-for="r in roles" :key="r.id"><th class="text-center" x-text="r.name"></th></template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="(mod, m) in modules" :key="mod.key">
+                            <tr>
+                                <td><div class="flex items-center gap-3"><span class="ibox ibox-sm ibox-neutral"><i :class="'icon-' + mod.icon"></i></span><span class="font-medium" x-text="mod.label"></span></div></td>
+                                <template x-for="r in roles" :key="r.id">
+                                    <td>
+                                        <div class="flex items-center justify-center gap-1">
+                                            <template x-for="(a, ai) in actions" :key="a">
+                                                <span class="inline-flex size-6 items-center justify-center rounded-md text-[0.6875rem] font-semibold uppercase"
+                                                    :class="has(r.perms, m, ai) ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-3 text-subtle'" :title="a" x-text="a.charAt(0)"></span>
+                                            </template>
+                                        </div>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer flex flex-wrap items-center gap-4 text-xs text-muted">
+                <span class="font-medium text-fg-2">Legend</span>
+                <span><b class="text-fg-2">V</b> view</span><span><b class="text-fg-2">C</b> create</span><span><b class="text-fg-2">E</b> edit</span><span><b class="text-fg-2">D</b> delete</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- User Access -->
+    <div x-show="tab === 'access'" x-cloak>
+        <p class="mb-4 text-sm text-muted">Click on any user to manage their role assignments. Users inherit all permissions granted to their assigned roles.</p>
+
+        <section class="card">
+            <div class="card-header">
+                <div class="input-group w-full sm:w-72">
+                    <i class="icon-search input-icon"></i>
+                    <input type="search" class="input input-sm" placeholder="Search by name or email…" aria-label="Search users" x-model="query">
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Assigned Roles</th>
+                            <th>Permissions via Roles</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="u in filtered" :key="u.email">
+                            <tr class="cursor-pointer" @click="editRoles(u)">
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <span class="avatar" x-text="initials(u.name)"></span>
+                                        <div class="min-w-0">
+                                            <div class="font-medium" x-text="u.name"></div>
+                                            <div class="text-xs text-muted" x-text="u.email"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex flex-wrap gap-1">
+                                        <template x-for="name in u.roles" :key="name">
+                                            <span class="badge" :class="roleColors[name] || 'badge-info'" x-text="name"></span>
+                                        </template>
+                                    </div>
+                                </td>
+                                <td class="text-muted"><i class="icon-key"></i> <span x-text="permCount(u) + ' effective permissions'"></span></td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-secondary btn-sm" @click.stop="editRoles(u)"><i class="icon-pencil"></i> Edit Roles</button>
+                                </td>
+                            </tr>
+                        </template>
+                        <tr x-show="!filtered.length" x-cloak>
+                            <td colspan="4">
+                                <div class="empty">
+                                    <i class="icon-user-search text-3xl"></i>
+                                    <p class="mt-2 font-medium text-fg">No users found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Edit Roles modal -->
+    <div class="modal" x-show="accessOpen" x-cloak @keydown.escape.window="accessOpen = false">
+        <div class="modal-backdrop" x-show="accessOpen" x-transition.opacity @click="accessOpen = false"></div>
+        <form class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="access-title" x-show="accessOpen" x-transition x-trap.noscroll="accessOpen" @submit.prevent="saveRoles()">
+            <div class="modal-header">
+                <h2 class="modal-title" id="access-title" x-text="'Edit Roles — ' + (selected?.name || '')"></h2>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close" @click="accessOpen = false"><i class="icon-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-cols-2 gap-3">
+                    <template x-for="r in roles" :key="r.id">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="checkbox" :value="r.name" x-model="picked">
+                            <span x-text="r.name"></span>
+                        </label>
+                    </template>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @click="accessOpen = false">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Add / Edit modal -->
+    <div class="modal" x-show="open" x-cloak @keydown.escape.window="open = false">
+        <div class="modal-backdrop" x-show="open" x-transition.opacity @click="open = false"></div>
+        <form class="modal-panel modal-lg" role="dialog" aria-modal="true" aria-labelledby="role-title" x-show="open" x-transition x-trap.noscroll="open" @submit.prevent="save()" novalidate>
+            <template x-if="draft">
+                <div class="flex min-h-0 flex-1 flex-col">
+                    <div class="modal-header">
+                        <h2 class="modal-title" id="role-title" x-text="draft.id ? 'Edit role: ' + draft.name : 'Create a new role'"></h2>
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close" @click="open = false"><i class="icon-x"></i></button>
+                    </div>
+                    <div class="modal-body space-y-5">
+                        <div class="alert alert-info" x-show="draft.locked"><i class="icon-info"></i><div>System roles always have full access and cannot be modified.</div></div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="label" for="role-name">Role name</label>
+                                <input id="role-name" class="input" :class="err && !draft.name.trim() && 'is-invalid'" type="text" x-model="draft.name" :disabled="draft.locked" placeholder="e.g. Content reviewer">
+                                <p class="hint hint-error" x-show="err && !draft.name.trim()" x-cloak>Give the role a name.</p>
+                            </div>
+                            <div>
+                                <label class="label" for="role-desc">Description</label>
+                                <input id="role-desc" class="input" type="text" x-model="draft.desc" :disabled="draft.locked" placeholder="What is this role for?">
+                            </div>
+                        </div>
+                        <div class="table-wrap rounded-lg border border-line">
+                            <table class="table table-compact">
+                                <thead>
+                                    <tr>
+                                        <th>Module</th>
+                                        <template x-for="(a, ai) in actions" :key="a">
+                                            <th class="text-center">
+                                                <label class="inline-flex cursor-pointer items-center gap-1.5 capitalize"><input type="checkbox" class="checkbox" :aria-label="'Toggle ' + a + ' for all modules'" :checked="colAll(ai)" :disabled="draft.locked" @change="setAll(ai, $event.target.checked)"><span x-text="a"></span></label>
+                                            </th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="(mod, m) in modules" :key="mod.key">
+                                        <tr>
+                                            <td><span class="inline-flex items-center gap-2.5"><i class="text-muted" :class="'icon-' + mod.icon"></i><span x-text="mod.label"></span></span></td>
+                                            <template x-for="(a, ai) in actions" :key="a">
+                                                <td class="text-center"><input type="checkbox" class="checkbox" :aria-label="a + ' ' + mod.label" :checked="has(draft.perms, m, ai)" :disabled="draft.locked" @change="flip(m, ai)"></td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @click="open = false">Cancel</button>
+                        <button type="submit" class="btn btn-primary" :disabled="draft.locked" x-text="draft.id ? 'Save changes' : 'Create role'"></button>
+                    </div>
+                </div>
+            </template>
+        </form>
+    </div>
+</div>
+
+<script>
+function rolesPage() {
+    return {
+        tab: 'roles', open: false, err: false, draft: null,
+        query: '', accessOpen: false, selected: null, picked: [],
+        users: [
+            ['Super Admin', 'super@aifms.com', 'Super Admin'],
+            ['John Smith', 'owner@aifms.com', 'Company Owner'],
+            ['Priya Sharma', 'finance@aifms.com', 'Finance Manager'],
+            ['Rahul Gupta', 'accountant@aifms.com', 'Accountant'],
+            ['Anita Singh', 'auditor@aifms.com', 'Auditor'],
+            ['Vikram Nair', 'hr@aifms.com', 'HR Manager'],
+            ['Meera Pillai', 'employee@aifms.com', 'Employee']
+        ].map(([name, email, role]) => ({ name, email, roles: [role] })),
+        roleColors: {
+            'Super Admin': 'bg-rose-100 text-rose-700',
+            'Company Owner': 'bg-orange-100 text-orange-700',
+            'Finance Manager': 'bg-blue-100 text-blue-700',
+            'Accountant': 'bg-indigo-100 text-indigo-700',
+            'Auditor': 'bg-purple-100 text-purple-700',
+            'HR Manager': 'bg-teal-100 text-teal-700',
+            'Employee': 'bg-green-100 text-green-700'
+        },
+        get filtered() {
+            const q = this.query.trim().toLowerCase();
+            return this.users.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+        },
+        initials(n) { return n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); },
+        // dummy permission counts
+        permCount(u) {
+            const counts = { 'Super Admin': 53, 'Company Owner': 53, 'Admin': 53, 'Finance Manager': 48, 'Accountant': 20,
+                'Auditor': 13, 'HR Manager': 10, 'Branch Manager': 18, 'Tax Consultant': 7, 'Employee': 4, 'Vendor': 3, 'Customer': 3 };
+            return Math.max(0, ...u.roles.map(r => counts[r] || 0));
+        },
+        editRoles(u) { this.selected = u; this.picked = [...u.roles]; this.accessOpen = true; },
+        saveRoles() {
+            this.selected.roles = [...this.picked];
+            this.accessOpen = false;
+            this.$store.toasts.push({ title: 'Roles updated', text: this.selected.name, type: 'success' });
+        },
+        tones: ['primary', 'success', 'warning', 'danger', 'info', 'secondary'],
+        actions: ['view', 'create', 'edit', 'delete'],
+        modules: [
+            { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+            { key: 'users', label: 'Users', icon: 'users' },
+            { key: 'accounts', label: 'Accounts', icon: 'landmark' },
+            { key: 'invoices', label: 'Invoices', icon: 'file-text' },
+            { key: 'payroll', label: 'Payroll', icon: 'wallet' },
+            { key: 'reports', label: 'Reports', icon: 'bar-chart-3' },
+            { key: 'settings', label: 'Settings', icon: 'settings' }
+        ],
+        // oro module-inum oru akkam: 0 = illa, 1 = V, 2 = VC, 3 = VCE, 4 = VCED
+        roles: [
+            ['Super Admin', '4444444', 'Full access to every module.', ['SA'], true],
+            ['Company Owner', '4444444', 'Owns the company account.', ['JS'], true],
+            ['Admin', '4444444', 'Manages users and settings.', []],
+            ['Finance Manager', '1044440', 'Oversees finance operations.', ['PS']],
+            ['Accountant', '1033010', 'Handles books and entries.', ['RG']],
+            ['Auditor', '1011110', 'Reviews records and reports.', ['AS']],
+            ['HR Manager', '1300310', 'Manages employee records.', ['VN']],
+            ['Branch Manager', '1123130', 'Runs branch operations.', []],
+            ['Tax Consultant', '1011010', 'Works on tax filings.', []],
+            ['Employee', '1000100', 'Basic self-service access.', ['MP']],
+            ['Vendor', '1002000', 'Limited vendor access.', []],
+            ['Customer', '1001000', 'Limited customer access.', []]
+        ].map(([name, levels, desc, members, locked = false], i) => ({
+            id: i + 1, name, desc, members, locked, icon: 'shield', count: members.length,
+            perms: [...levels].map(n => [0, 1, 2, 3].map(ai => Number(n) > ai))
+        })),
+
+        has(perms, m, ai) { return perms[m][ai]; },
+        summary(r) {
+            const on = r.perms.flat().filter(Boolean).length;
+            return Math.round(on / (this.modules.length * this.actions.length) * 100);
+        },
+
+        // r = null aanenkil puthiya role
+        edit(r) {
+            this.draft = r ? JSON.parse(JSON.stringify(r)) : {
+                id: null, name: '', desc: '', members: [], locked: false, icon: 'shield', count: 0,
+                perms: this.modules.map(() => [false, false, false, false])
+            };
+            this.err = false;
+            this.open = true;
+        },
+
+        colAll(ai) { return this.draft.perms.every(p => p[ai]); },
+        setAll(ai, value) { this.draft.perms.forEach(p => p[ai] = value); },
+        flip(m, ai) { this.draft.perms[m][ai] = !this.draft.perms[m][ai]; },
+
+        save() {
+            if (this.draft.locked) return;
+            if (!this.draft.name.trim()) { this.err = true; return; }
+
+            const role = { ...this.draft, name: this.draft.name.trim() };
+            if (role.id) {
+                this.roles = this.roles.map(r => r.id === role.id ? role : r);
+            } else {
+                role.id = Math.max(0, ...this.roles.map(r => r.id)) + 1;
+                this.roles.push(role);
+            }
+            this.open = false;
+            this.$store.toasts.push({ title: 'Role saved', text: role.name, type: 'success' });
+        }
+    };
+}
+</script>
+{% endblock %}

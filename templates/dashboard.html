@@ -1,108 +1,131 @@
 {% extends 'base.html' %}
 {% block content %}
 {% load static %}
-
-
-            <main class="kv-content">
+<main class="kv-content">
                 <div class="kv-page-head">
                     <div>
-                        <h1 class="kv-page-title">Good morning, Elif</h1>
-                        <p class="kv-page-desc">Here is what happened across your workspace in the last 30 days.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="tabs-pill" x-data="{ range: '30d' }">
-                            <template x-for="r in ['7d', '30d', '90d', '12m']" :key="r">
-                                <button type="button" class="tab" :class="range === r &amp;&amp; 'is-active'"
-                                    @click="range = r" x-text="r"></button>
-                            </template>
-                        </div>
-                        <button type="button" class="btn btn-secondary"><i class="icon-download"></i>Export</button>
-                        <button type="button" class="btn btn-primary"><i class="icon-plus"></i>New report</button>
+                        <h1 class="kv-page-title">Dashboard</h1>
                     </div>
                 </div>
 
-                <!-- KPI row -->
+                <!-- KPI row 1 -->
                 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <div class="card card-body">
-                        <div class="flex items-center justify-between"><span class="stat-label">Unique
-                                visitors</span><span class="trend trend-up"><i
-                                    class="icon-arrow-up-right"></i>12.4%</span></div>
-                        <div class="stat-value mt-2" x-data="countUp(184920)" x-text="display">184,920</div>
-                        <div id="spark-visitors" class="-mx-2 -mb-2 mt-1"></div>
+                        <div class="flex items-center justify-between"><span class="stat-label">Total Revenue</span><span class="ibox ibox-success"><i class="icon-trending-up"></i></span></div>
+                        <div class="stat-value mt-2">₹92,00,000.00</div>
+                        <div class="flex items-center gap-2 mt-1"><span class="trend trend-up"><i
+                                    class="icon-arrow-up-right"></i>12.5%</span><span class="text-xs text-muted">vs last
+                                month</span></div>
                     </div>
                     <div class="card card-body">
-                        <div class="flex items-center justify-between"><span class="stat-label">Sessions</span><span
-                                class="trend trend-up"><i class="icon-arrow-up-right"></i>8.1%</span></div>
-                        <div class="stat-value mt-2" x-data="countUp(312480)" x-text="display">312,480</div>
-                        <div id="spark-sessions" class="-mx-2 -mb-2 mt-1"></div>
+                        <div class="flex items-center justify-between"><span class="stat-label">Total Expenses</span><span class="ibox ibox-warning"><i class="icon-credit-card"></i></span></div>
+                        <div class="stat-value mt-2">₹56,00,000.00</div>
+                        <div class="flex items-center gap-2 mt-1"><span class="trend trend-down"><i
+                                    class="icon-arrow-down-right"></i>8.2%</span><span class="text-xs text-muted">vs
+                                last month</span></div>
                     </div>
                     <div class="card card-body">
-                        <div class="flex items-center justify-between"><span class="stat-label">Conversion
-                                rate</span><span class="trend trend-down"><i
-                                    class="icon-arrow-down-right"></i>0.6%</span></div>
-                        <div class="stat-value mt-2" x-data="countUp(3.84, { decimals: 2, suffix: '%' })"
-                            x-text="display">3.84%</div>
-                        <div id="spark-conversion" class="-mx-2 -mb-2 mt-1"></div>
+                        <div class="flex items-center justify-between"><span class="stat-label">Net Profit</span><span class="ibox ibox-info"><i class="icon-dollar-sign"></i></span></div>
+                        <div class="stat-value mt-2">₹36,00,000.00</div>
+                        <div class="flex items-center gap-2 mt-1"><span class="trend trend-up"><i
+                                    class="icon-arrow-up-right"></i>18.4%</span><span class="text-xs text-muted">vs last
+                                month</span></div>
                     </div>
                     <div class="card card-body">
-                        <div class="flex items-center justify-between"><span class="stat-label">Avg. session</span><span
-                                class="trend trend-up"><i class="icon-arrow-up-right"></i>4.3%</span></div>
-                        <div class="stat-value mt-2">4m 12s</div>
-                        <div id="spark-duration" class="-mx-2 -mb-2 mt-1"></div>
+                        <div class="flex items-center justify-between"><span class="stat-label">Outstanding
+                                Invoices</span><span class="ibox ibox-danger"><i class="icon-receipt"></i></span></div>
+                        <div class="stat-value mt-2">₹48,50,000.00</div>
+                        <div class="flex items-center gap-2 mt-1"><span class="trend trend-down"><i
+                                    class="icon-arrow-down-right"></i>5.1%</span><span class="text-xs text-muted">vs
+                                last month</span></div>
+                    </div>
+                </div>
+
+                <!-- KPI row 2 -->
+                <div class="grid gap-4 mt-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="card card-body">
+                        <div class="flex items-center justify-between"><span class="stat-label">Cash Balance</span><i
+                                class="icon-building"></i></div>
+                        <div class="stat-value mt-2">₹1.24 Cr</div>
+                        <div class="progress mt-2"><div class="progress-bar" ></div></div>
+                        <div class="text-xs text-muted mt-1">62% of target</div>
+                    </div>
+                    <div class="card card-body">
+                        <div class="flex items-center justify-between"><span class="stat-label">Pending
+                                Approvals</span><i class="icon-clock"></i></div>
+                        <div class="stat-value mt-2">14</div>
+                        <div class="text-xs text-warning mt-1">4 urgent</div>
+                    </div>
+                    <div class="card card-body">
+                        <div class="flex items-center justify-between"><span class="stat-label">Overdue
+                                Invoices</span><i class="icon-alert-circle"></i></div>
+                        <div class="stat-value mt-2">6</div>
+                        <div class="text-xs text-muted mt-1">₹18.2L overdue</div>
+                    </div>
+                    <div class="card card-body">
+                        <div class="flex items-center justify-between"><span class="stat-label">Active
+                                Employees</span><i class="icon-users"></i></div>
+                        <div class="stat-value mt-2">248</div>
+                        <div class="mt-1"><span class="trend trend-up">+3 this month</span></div>
                     </div>
                 </div>
 
                 <div class="grid gap-4 mt-4 xl:grid-cols-3">
-                    <!-- Traffic overview -->
+                    <!-- Revenue vs Expenses -->
                     <section class="card xl:col-span-2">
                         <div class="card-header">
                             <div>
-                                <h2 class="card-title">Traffic overview</h2>
-                                <p class="card-desc">Visitors and sessions, compared with the previous period</p>
+                                <h2 class="card-title">Revenue vs Expenses</h2>
+                                <p class="card-desc">FY 2023-24 monthly comparison</p>
                             </div>
-                            <div class="flex items-center gap-4 text-xs text-muted">
-                                <span class="flex items-center gap-1.5"><span
-                                        class="size-2 rounded-full bg-chart-1"></span>Visitors</span>
-                                <span class="flex items-center gap-1.5"><span
-                                        class="size-2 rounded-full bg-chart-2"></span>Sessions</span>
-                            </div>
+                            <span class="trend trend-up">+12.5% YoY</span>
                         </div>
                         <div class="card-body pt-2">
                             <div id="chart-traffic"></div>
+                            <div class="flex items-center gap-4 text-xs text-muted">
+                                <span class="flex items-center gap-1.5"><span
+                                        class="size-2 rounded-full bg-chart-1"></span>Revenue</span>
+                                <span class="flex items-center gap-1.5"><span
+                                        class="size-2 rounded-full bg-chart-2"></span>Expense</span>
+                            </div>
                         </div>
                     </section>
 
-                    <!-- Sources -->
+                    <!-- Expense Breakdown -->
                     <section class="card">
                         <div class="card-header">
-                            <h2 class="card-title">Acquisition</h2><a href="#" class="btn btn-link text-sm">Details</a>
+                            <div>
+                                <h2 class="card-title">Expense Breakdown</h2>
+                                <p class="card-desc">Current month distribution</p>
+                            </div>
                         </div>
                         <div class="card-body">
                             <div id="chart-sources"></div>
                             <ul class="mt-4 space-y-3">
                                 <li class="flex items-center gap-3">
                                     <span class="size-2.5 rounded-sm bg-chart-1"></span>
-                                    <span class="flex-1">Organic search</span>
-                                    <span class="text-muted tnum">84,920</span>
-                                    <span class="w-10 text-end font-medium tnum">46%</span>
+                                    <span class="flex-1">Salaries</span>
+                                    <span class="w-10 text-end font-medium tnum">45%</span>
                                 </li>
                                 <li class="flex items-center gap-3">
                                     <span class="size-2.5 rounded-sm bg-chart-2"></span>
-                                    <span class="flex-1">Direct</span>
-                                    <span class="text-muted tnum">44,380</span>
-                                    <span class="w-10 text-end font-medium tnum">24%</span>
+                                    <span class="flex-1">Operations</span>
+                                    <span class="w-10 text-end font-medium tnum">20%</span>
                                 </li>
                                 <li class="flex items-center gap-3">
                                     <span class="size-2.5 rounded-sm bg-chart-3"></span>
-                                    <span class="flex-1">Social</span>
-                                    <span class="text-muted tnum">33,290</span>
-                                    <span class="w-10 text-end font-medium tnum">18%</span>
+                                    <span class="flex-1">Marketing</span>
+                                    <span class="w-10 text-end font-medium tnum">12%</span>
                                 </li>
                                 <li class="flex items-center gap-3">
                                     <span class="size-2.5 rounded-sm bg-chart-4"></span>
-                                    <span class="flex-1">Referral</span>
-                                    <span class="text-muted tnum">22,330</span>
-                                    <span class="w-10 text-end font-medium tnum">12%</span>
+                                    <span class="flex-1">Technology</span>
+                                    <span class="w-10 text-end font-medium tnum">10%</span>
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <span class="size-2.5 rounded-sm bg-chart-5"></span>
+                                    <span class="flex-1">Others</span>
+                                    <span class="w-10 text-end font-medium tnum">13%</span>
                                 </li>
                             </ul>
                         </div>
@@ -110,288 +133,228 @@
                 </div>
 
                 <div class="grid gap-4 mt-4 xl:grid-cols-3">
-                    <!-- Top pages -->
+                    <!-- Cash flow -->
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Cash Flow</h2>
+                                <p class="card-desc">Last 6 months</p>
+                            </div>
+                        </div>
+                        <div class="card-body pt-2">
+                            <div id="bar-negative"></div>
+                        </div>
+                    </section>
+
+                    <!-- Recent transactions -->
                     <section class="card xl:col-span-2">
                         <div class="card-header">
-                            <h2 class="card-title">Top pages</h2>
-                            <div class="input-group w-56"><i class="icon-search input-icon"></i><input type="search"
-                                    class="input input-sm" placeholder="Filter pages…" aria-label="Filter pages"></div>
+                            <div>
+                                <h2 class="card-title">Recent Transactions</h2>
+                                <p class="card-desc">Latest financial activities</p>
+                            </div>
+                            <a href="#" class="btn btn-secondary">View all</a>
                         </div>
                         <div class="table-wrap">
                             <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Page</th>
-                                        <th class="text-end">Views</th>
-                                        <th class="text-end">Unique</th>
-                                        <th class="text-end">Bounce</th>
-                                        <th class="w-40">Share</th>
-                                    </tr>
-                                </thead>
                                 <tbody>
                                     <tr>
-                                        <td><a href="#"
-                                                class="font-medium hover:text-primary font-mono text-[0.8125rem]">/pricing</a>
-                                        </td>
-                                        <td class="text-end tnum">48,210</td>
-                                        <td class="text-end tnum text-muted">31,902</td>
-                                        <td class="text-end tnum text-muted">24.1%</td>
                                         <td>
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: 86%"></div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="trend trend-up"><i class="icon-arrow-up-right"></i></span>
+                                                <div>
+                                                    <div class="font-medium">Invoice #INV-2024-0892 — Tata...</div>
+                                                    <div class="text-xs text-muted mt-0.5">15/03/2024</div>
+                                                </div>
                                             </div>
                                         </td>
+                                        <td class="text-end font-semibold tnum">+₹8,50,000.00</td>
+                                        <td class="text-end"><span class="badge badge-success">Paid</span></td>
                                     </tr>
                                     <tr>
-                                        <td><a href="#"
-                                                class="font-medium hover:text-primary font-mono text-[0.8125rem]">/features/automation</a>
-                                        </td>
-                                        <td class="text-end tnum">36,584</td>
-                                        <td class="text-end tnum text-muted">25,117</td>
-                                        <td class="text-end tnum text-muted">31.8%</td>
                                         <td>
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: 68%"></div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="trend trend-down"><i class="icon-arrow-down-right"></i></span>
+                                                <div>
+                                                    <div class="font-medium">Office Rent — March 2024</div>
+                                                    <div class="text-xs text-muted mt-0.5">14/03/2024</div>
+                                                </div>
                                             </div>
                                         </td>
+                                        <td class="text-end font-semibold tnum">₹1,20,000.00</td>
+                                        <td class="text-end"><span class="badge badge-success">Paid</span></td>
                                     </tr>
                                     <tr>
-                                        <td><a href="#"
-                                                class="font-medium hover:text-primary font-mono text-[0.8125rem]">/blog/design-tokens-at-scale</a>
-                                        </td>
-                                        <td class="text-end tnum">29,440</td>
-                                        <td class="text-end tnum text-muted">22,638</td>
-                                        <td class="text-end tnum text-muted">42.5%</td>
                                         <td>
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: 55%"></div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="trend trend-up"><i class="icon-arrow-up-right"></i></span>
+                                                <div>
+                                                    <div class="font-medium">Invoice #INV-2024-0891 — Infosys...</div>
+                                                    <div class="text-xs text-muted mt-0.5">13/03/2024</div>
+                                                </div>
                                             </div>
                                         </td>
+                                        <td class="text-end font-semibold tnum">+₹12,00,000.00</td>
+                                        <td class="text-end"><span class="badge badge-warning">Pending</span></td>
                                     </tr>
                                     <tr>
-                                        <td><a href="#"
-                                                class="font-medium hover:text-primary font-mono text-[0.8125rem]">/docs/getting-started</a>
-                                        </td>
-                                        <td class="text-end tnum">21,973</td>
-                                        <td class="text-end tnum text-muted">14,206</td>
-                                        <td class="text-end tnum text-muted">18.9%</td>
                                         <td>
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: 41%"></div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="trend trend-down"><i class="icon-arrow-down-right"></i></span>
+                                                <div>
+                                                    <div class="font-medium">AWS Cloud Services</div>
+                                                    <div class="text-xs text-muted mt-0.5">12/03/2024</div>
+                                                </div>
                                             </div>
                                         </td>
+                                        <td class="text-end font-semibold tnum">₹45,000.00</td>
+                                        <td class="text-end"><span class="badge badge-success">Paid</span></td>
                                     </tr>
                                     <tr>
-                                        <td><a href="#"
-                                                class="font-medium hover:text-primary font-mono text-[0.8125rem]">/integrations/slack</a>
-                                        </td>
-                                        <td class="text-end tnum">15,318</td>
-                                        <td class="text-end tnum text-muted">11,084</td>
-                                        <td class="text-end tnum text-muted">37.2%</td>
                                         <td>
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: 29%"></div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="trend trend-down"><i class="icon-arrow-down-right"></i></span>
+                                                <div>
+                                                    <div class="font-medium">Payroll — February 2024</div>
+                                                    <div class="text-xs text-muted mt-0.5">10/03/2024</div>
+                                                </div>
                                             </div>
                                         </td>
+                                        <td class="text-end font-semibold tnum">₹28,50,000.00</td>
+                                        <td class="text-end"><span class="badge badge-success">Paid</span></td>
                                     </tr>
                                     <tr>
-                                        <td><a href="#"
-                                                class="font-medium hover:text-primary font-mono text-[0.8125rem]">/changelog</a>
-                                        </td>
-                                        <td class="text-end tnum">9,762</td>
-                                        <td class="text-end tnum text-muted">7,415</td>
-                                        <td class="text-end tnum text-muted">45.0%</td>
                                         <td>
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: 18%"></div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="trend trend-up"><i class="icon-arrow-up-right"></i></span>
+                                                <div>
+                                                    <div class="font-medium">Invoice #INV-2024-0890 — Wipro Ltd</div>
+                                                    <div class="text-xs text-muted mt-0.5">09/03/2024</div>
+                                                </div>
                                             </div>
                                         </td>
+                                        <td class="text-end font-semibold tnum">+₹6,80,000.00</td>
+                                        <td class="text-end"><span class="badge badge-danger">Overdue</span></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </section>
-
-                    <!-- Devices -->
-                    <section class="card">
-                        <div class="card-header">
-                            <h2 class="card-title">Sessions by device</h2>
-                        </div>
-                        <div class="card-body">
-                            <div id="chart-devices"></div>
-                        </div>
-                        <div
-                            class="grid grid-cols-3 divide-x divide-line border-t border-line text-center rtl:divide-x-reverse">
-                            <div class="py-3"><i class="icon-monitor text-muted"></i>
-                                <div class="text-xs text-muted mt-0.5">Desktop</div>
-                                <div class="font-semibold tnum">58%</div>
-                            </div>
-                            <div class="py-3"><i class="icon-smartphone text-muted"></i>
-                                <div class="text-xs text-muted mt-0.5">Mobile</div>
-                                <div class="font-semibold tnum">34%</div>
-                            </div>
-                            <div class="py-3"><i class="icon-tablet text-muted"></i>
-                                <div class="text-xs text-muted mt-0.5">Tablet</div>
-                                <div class="font-semibold tnum">8%</div>
-                            </div>
-                        </div>
-                    </section>
                 </div>
 
                 <div class="grid gap-4 mt-4 xl:grid-cols-3">
-                    <!-- Countries -->
-                    <section class="card">
+                    <!-- Pending approvals -->
+                    <section class="card xl:col-span-2">
                         <div class="card-header">
-                            <h2 class="card-title">Top countries</h2><span class="badge">Last 30 days</span>
+                            <div>
+                                <h2 class="card-title">Pending Approvals</h2>
+                                <p class="card-desc">Requires your attention</p>
+                            </div>
+                            <span class="badge badge-warning">4 pending</span>
                         </div>
                         <ul class="card-body space-y-4">
-                            <li>
-                                <div class="flex items-center gap-2.5 mb-1.5">
-                                    <span
-                                        class="inline-flex items-center justify-center w-7 h-5 rounded bg-surface-3 text-[0.625rem] font-semibold text-fg-2">US</span>
-                                    <span class="flex-1 font-medium">United States</span><span
-                                        class="text-muted tnum">62,480</span>
+                            <li class="flex flex-wrap items-center gap-3 rounded-lg border border-line p-4">
+                                <span class="badge badge-info">Expense</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium">Travel reimbursement — Rahul Sharma</div>
+                                    <div class="text-xs text-muted mt-0.5">Requested by Rahul Sharma &middot; 14/03/2024</div>
                                 </div>
-                                <div class="progress progress-sm">
-                                    <div class="progress-bar" style="width: 100%"></div>
-                                </div>
+                                <span class="font-semibold tnum">₹18,500.00</span>
+                                <button type="button" class="btn btn-primary btn-sm">Approve</button>
+                                <button type="button" class="btn btn-secondary btn-sm">Review</button>
                             </li>
-                            <li>
-                                <div class="flex items-center gap-2.5 mb-1.5">
-                                    <span
-                                        class="inline-flex items-center justify-center w-7 h-5 rounded bg-surface-3 text-[0.625rem] font-semibold text-fg-2">DE</span>
-                                    <span class="flex-1 font-medium">Germany</span><span
-                                        class="text-muted tnum">31,205</span>
+                            <li class="flex flex-wrap items-center gap-3 rounded-lg border border-line p-4">
+                                <span class="badge badge-info">Invoice</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium">Invoice approval for Reliance Industries</div>
+                                    <div class="text-xs text-muted mt-0.5">Requested by Priya Nair &middot; 13/03/2024</div>
                                 </div>
-                                <div class="progress progress-sm">
-                                    <div class="progress-bar" style="width: 50%"></div>
-                                </div>
+                                <span class="font-semibold tnum">₹25,00,000.00</span>
+                                <button type="button" class="btn btn-primary btn-sm">Approve</button>
+                                <button type="button" class="btn btn-secondary btn-sm">Review</button>
                             </li>
-                            <li>
-                                <div class="flex items-center gap-2.5 mb-1.5">
-                                    <span
-                                        class="inline-flex items-center justify-center w-7 h-5 rounded bg-surface-3 text-[0.625rem] font-semibold text-fg-2">GB</span>
-                                    <span class="flex-1 font-medium">United Kingdom</span><span
-                                        class="text-muted tnum">24,870</span>
+                            <li class="flex flex-wrap items-center gap-3 rounded-lg border border-line p-4">
+                                <span class="badge badge-info">Purchase</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium">Server hardware procurement</div>
+                                    <div class="text-xs text-muted mt-0.5">Requested by IT Department &middot; 12/03/2024</div>
                                 </div>
-                                <div class="progress progress-sm">
-                                    <div class="progress-bar" style="width: 40%"></div>
-                                </div>
+                                <span class="font-semibold tnum">₹4,50,000.00</span>
+                                <button type="button" class="btn btn-primary btn-sm">Approve</button>
+                                <button type="button" class="btn btn-secondary btn-sm">Review</button>
                             </li>
-                            <li>
-                                <div class="flex items-center gap-2.5 mb-1.5">
-                                    <span
-                                        class="inline-flex items-center justify-center w-7 h-5 rounded bg-surface-3 text-[0.625rem] font-semibold text-fg-2">TR</span>
-                                    <span class="flex-1 font-medium">Türkiye</span><span
-                                        class="text-muted tnum">19,634</span>
+                            <li class="flex flex-wrap items-center gap-3 rounded-lg border border-line p-4">
+                                <span class="badge badge-info">Payroll</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium">Bonus payout — Q4 FY2024</div>
+                                    <div class="text-xs text-muted mt-0.5">Requested by HR Manager &middot; 11/03/2024</div>
                                 </div>
-                                <div class="progress progress-sm">
-                                    <div class="progress-bar" style="width: 31%"></div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="flex items-center gap-2.5 mb-1.5">
-                                    <span
-                                        class="inline-flex items-center justify-center w-7 h-5 rounded bg-surface-3 text-[0.625rem] font-semibold text-fg-2">BR</span>
-                                    <span class="flex-1 font-medium">Brazil</span><span
-                                        class="text-muted tnum">14,092</span>
-                                </div>
-                                <div class="progress progress-sm">
-                                    <div class="progress-bar" style="width: 23%"></div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="flex items-center gap-2.5 mb-1.5">
-                                    <span
-                                        class="inline-flex items-center justify-center w-7 h-5 rounded bg-surface-3 text-[0.625rem] font-semibold text-fg-2">JP</span>
-                                    <span class="flex-1 font-medium">Japan</span><span
-                                        class="text-muted tnum">9,318</span>
-                                </div>
-                                <div class="progress progress-sm">
-                                    <div class="progress-bar" style="width: 15%"></div>
-                                </div>
+                                <span class="font-semibold tnum">₹12,00,000.00</span>
+                                <button type="button" class="btn btn-primary btn-sm">Approve</button>
+                                <button type="button" class="btn btn-secondary btn-sm">Review</button>
                             </li>
                         </ul>
                     </section>
 
-                    <!-- Realtime -->
-                    <section class="card relative overflow-hidden">
-                        <div class="absolute inset-x-0 top-0 h-32 kv-pattern kv-pattern-fade" aria-hidden="true"></div>
-                        <div class="card-body relative">
-                            <div class="flex items-center gap-2 text-xs font-medium text-success"><span
-                                    class="relative flex size-2"><span
-                                        class="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 animate-ping"></span><span
-                                        class="relative inline-flex size-2 rounded-full bg-success"></span></span>Live
-                                now</div>
-                            <div class="mt-3 text-5xl font-semibold tracking-tight tnum" x-data="{ n: 1284 }"
-                                x-init="setInterval(() => n += Math.round((Math.random() - 0.45) * 12), 2200)"
-                                x-text="n.toLocaleString('en-US')">1,284</div>
-                            <p class="text-muted mt-1">active users on your site</p>
-                            <div id="chart-realtime" class="mt-4 -mx-2"></div>
-                            <div class="mt-2 flex items-center justify-between text-xs text-muted"><span>30 min
-                                    ago</span><span>now</span></div>
-                        </div>
-                    </section>
-
-                    <!-- Goals -->
+                    <!-- AI insights -->
                     <section class="card">
                         <div class="card-header">
-                            <h2 class="card-title">Goal completion</h2><button type="button"
-                                class="btn btn-ghost btn-icon btn-sm" aria-label="More"><i
-                                    class="icon-ellipsis"></i></button>
+                            <div class="flex items-center gap-3">
+                                <span class="ibox"><i class="icon-bot"></i></span>
+                                <div>
+                                    <h2 class="card-title">AI Insights</h2>
+                                    <p class="card-desc">Smart financial analysis</p>
+                                </div>
+                            </div>
                         </div>
-                        <ul class="divide-y divide-line">
-                            <li class="flex items-center gap-3 px-5 py-3.5">
-                                <span class="ibox ibox-sm"><i class="icon-user-plus"></i></span>
+                        <div class="card-body space-y-4">
+                            <div class="flex gap-3 rounded-lg border border-line p-3">
+                                <span class="ibox ibox-success"><i class="icon-trending-up"></i></span>
                                 <div class="flex-1 min-w-0">
-                                    <div class="flex items-center justify-between gap-2"><span
-                                            class="font-medium truncate">Sign-ups</span><span
-                                            class="text-xs text-muted tnum">2,840 / 3,000</span></div>
-                                    <div class="progress progress-sm mt-2">
-                                        <div class="progress-bar" style="width: 94%"></div>
-                                    </div>
+                                    <div class="text-sm font-medium">Revenue on track</div>
+                                    <p class="text-xs text-muted mt-0.5">March revenue is 12% above target. Maintain current momentum for Q4 closing.</p>
                                 </div>
-                                <span class="w-9 text-end text-sm font-semibold tnum">94%</span>
-                            </li>
-                            <li class="flex items-center gap-3 px-5 py-3.5">
-                                <span class="ibox ibox-sm ibox-success"><i class="icon-credit-card"></i></span>
+                            </div>
+                            <div class="flex gap-3 rounded-lg border border-line p-3">
+                                <span class="ibox ibox-warning"><i class="icon-alert-circle"></i></span>
                                 <div class="flex-1 min-w-0">
-                                    <div class="flex items-center justify-between gap-2"><span
-                                            class="font-medium truncate">Paid conversions</span><span
-                                            class="text-xs text-muted tnum">612 / 800</span></div>
-                                    <div class="progress progress-sm mt-2">
-                                        <div class="progress-bar bg-success" style="width: 76%"></div>
-                                    </div>
+                                    <div class="text-sm font-medium">GST deadline approaching</div>
+                                    <p class="text-xs text-muted mt-0.5">GSTR-1 filing due in 5 days. ₹48.2L pending reconciliation.</p>
                                 </div>
-                                <span class="w-9 text-end text-sm font-semibold tnum">76%</span>
-                            </li>
-                            <li class="flex items-center gap-3 px-5 py-3.5">
-                                <span class="ibox ibox-sm ibox-warning"><i class="icon-mail-check"></i></span>
+                            </div>
+                            <div class="flex gap-3 rounded-lg border border-line p-3">
+                                <span class="ibox ibox-info"><i class="icon-trending-down"></i></span>
                                 <div class="flex-1 min-w-0">
-                                    <div class="flex items-center justify-between gap-2"><span
-                                            class="font-medium truncate">Newsletter opt-ins</span><span
-                                            class="text-xs text-muted tnum">1,905 / 3,500</span></div>
-                                    <div class="progress progress-sm mt-2">
-                                        <div class="progress-bar bg-warning" style="width: 54%"></div>
-                                    </div>
+                                    <div class="text-sm font-medium">Optimize vendor payments</div>
+                                    <p class="text-xs text-muted mt-0.5">3 vendors offer 2% early-payment discount saving ₹1.2L this month.</p>
                                 </div>
-                                <span class="w-9 text-end text-sm font-semibold tnum">54%</span>
-                            </li>
-                            <li class="flex items-center gap-3 px-5 py-3.5">
-                                <span class="ibox ibox-sm ibox-danger"><i class="icon-calendar-check"></i></span>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center justify-between gap-2"><span
-                                            class="font-medium truncate">Demo bookings</span><span
-                                            class="text-xs text-muted tnum">118 / 300</span></div>
-                                    <div class="progress progress-sm mt-2">
-                                        <div class="progress-bar bg-danger" style="width: 39%"></div>
-                                    </div>
-                                </div>
-                                <span class="w-9 text-end text-sm font-semibold tnum">39%</span>
-                            </li>
-                        </ul>
+                            </div>
+                            <button type="button" class="btn btn-soft w-full"><i class="icon-bot"></i>Open AI Assistant</button>
+                        </div>
                     </section>
                 </div>
             </main>
+
+<!-- Cash Flow dummy chart -->
+<script>
+window.addEventListener('load', function () {
+    var el = document.querySelector('#bar-negative');
+    if (!el || !window.ApexCharts || el.children.length) return;
+    new ApexCharts(el, {
+        chart: { type: 'bar', height: 240, stacked: false, toolbar: { show: false }, fontFamily: 'inherit' },
+        series: [
+            { name: 'Inflow', data: [82, 75, 91, 79, 86, 92] },
+            { name: 'Outflow', data: [-51, -45, -62, -49, -53, -56] }
+        ],
+        colors: ['#22c55e', '#ef4444'],
+        xaxis: { categories: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'] },
+        yaxis: { min: -100, max: 100, tickAmount: 4, labels: { formatter: function (v) { return v + 'L'; } } },
+        plotOptions: { bar: { columnWidth: '70%', borderRadius: 3 } },
+        dataLabels: { enabled: false },
+        legend: { show: false },
+        tooltip: { shared: true, intersect: false, y: { formatter: function (v) { return '₹' + (Math.abs(v) * 100000).toLocaleString('en-IN'); } } }
+    }).render();
+});
+</script>
 
 {% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{%  url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Chart of Accounts</span>
+        </nav>
+        <h1 class="kv-page-title">Chart of Accounts</h1>
+        <p class="kv-page-desc">Manage your company's account structure</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-primary"
+                @click="open = true; err = false">
+            <i class="icon-plus"></i>Create Account
+        </button>
+    </div>
+</div>
+
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox"><i class="icon-building-2"></i></span>
+        <div>
+            <div class="stat-value">38</div>
+            <div class="stat-label">Total Accounts</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-success"><i class="icon-trending-up"></i></span>
+        <div>
+            <div class="stat-value">38</div>
+            <div class="stat-label">Active</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-info"><i class="icon-landmark"></i></span>
+        <div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">Bank Accounts</div>
+        </div>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header flex flex-wrap gap-2">
+        <div class="input-group flex-1">
+            <i class="icon-search input-icon"></i>
+            <input type="search" class="input input-sm"
+                   placeholder="Search accounts..."
+                   aria-label="Search accounts">
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm">Search</button>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Account Name</th>
+                    <th>Type</th>
+                    <th>Nature</th>
+                    <th class="text-end">Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+<tbody>
+    <tr onclick="window.location.href='{% url 'account_detail' 10 %}'" >
+        <td class="tnum">1001</td>
+        <td class="font-medium">Cash in Hand</td>
+        <td><span class="badge badge-info">asset</span></td>
+        <td><span class="text-success">↗</span> debit</td>
+        <td class="text-end tnum">₹0.00</td>
+        <td><span class="badge badge-success">Active</span></td>
+    </tr>
+    <tr onclick="window.location.href='{% url 'account_detail' 11 %}'" >
+        <td class="tnum">1002</td>
+        <td class="font-medium">Bank - HDFC Current</td>
+        <td><span class="badge badge-info">asset</span></td>
+        <td><span class="text-success">↗</span> debit</td>
+        <td class="text-end tnum">₹0.00</td>
+        <td><span class="badge badge-success">Active</span></td>
+    </tr>
+    <tr onclick="window.location.href='{% url 'account_detail' 12 %}'" >
+        <td class="tnum">1003</td>
+        <td class="font-medium">Bank - SBI Savings</td>
+        <td><span class="badge badge-info">asset</span></td>
+        <td><span class="text-success">↗</span> debit</td>
+        <td class="text-end tnum">₹0.00</td>
+        <td><span class="badge badge-success">Active</span></td>
+    </tr>
+    <tr onclick="window.location.href='{% url 'account_detail' 13 %}'" >
+        <td class="tnum">1100</td>
+        <td class="font-medium">Accounts Receivable</td>
+        <td><span class="badge badge-info">asset</span></td>
+        <td><span class="text-success">↗</span> debit</td>
+        <td class="text-end tnum">₹0.00</td>
+        <td><span class="badge badge-success">Active</span></td>
+    </tr>
+    <tr onclick="window.location.href='{% url 'account_detail' 14 %}'" >
+        <td class="tnum">1400</td>
+        <td class="font-medium">Input GST CGST</td>
+        <td><span class="badge badge-info">asset</span></td>
+        <td><span class="text-success">↗</span> debit</td>
+        <td class="text-end tnum">₹0.00</td>
+        <td><span class="badge badge-success">Active</span></td>
+    </tr>
+    <tr onclick="window.location.href='{% url 'account_detail' 15 %}'" >
+        <td class="tnum">1401</td>
+        <td class="font-medium">Input GST SGST</td>
+        <td><span class="badge badge-info">asset</span></td>
+        <td><span class="text-success">↗</span> debit</td>
+        <td class="text-end tnum">₹0.00</td>
+        <td><span class="badge badge-success">Active</span></td>
+    </tr>
+</tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Invite modal -->
+
+<div class="modal" x-show="open" x-cloak @keydown.escape.window="open = false">
+    <div class="modal-backdrop" x-show="open" x-transition.opacity @click="open = false"></div>
+    <form class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="account-title" x-show="open" x-transition x-trap.noscroll="open" novalidate
+          @submit.prevent="
+            if (!f.code.trim() || !f.name.trim() || !f.type || !f.nature) { err = true; return; }
+            $store.toasts.push({ title: 'Account created', text: f.name + ' created successfully.', type: 'success' });
+            open = false;
+            err = false;
+            f = { code: '', name: '', type: 'Asset', nature: 'Debit', group: '', bank: false, cash: false };">
+
+        <div class="modal-header">
+            <h2 class="modal-title" id="account-title">Create New Account</h2>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close" @click="open = false"><i class="icon-x"></i></button>
+        </div>
+
+<div class="modal-body space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label class="label" for="acc-code">Account Code *</label>
+            <input id="acc-code" type="text" class="input" :class="err && !f.code.trim() && 'is-invalid'" placeholder="e.g. 1001" x-model="f.code">
+        </div>
+        <div>
+            <label class="label" for="acc-name">Account Name *</label>
+            <input id="acc-name" type="text" class="input" :class="err && !f.name.trim() && 'is-invalid'" placeholder="e.g. Cash in Hand" x-model="f.name">
+        </div>
+        <div>
+            <label class="label" for="acc-type">Type *</label>
+            <select id="acc-type" class="select" x-model="f.type">
+                <option value="Asset">Asset</option>
+                <option value="Liability">Liability</option>
+                <option value="Equity">Equity</option>
+                <option value="Income">Income</option>
+                <option value="Expense">Expense</option>
+            </select>
+        </div>
+        <div>
+            <label class="label" for="acc-nature">Nature *</label>
+            <select id="acc-nature" class="select" x-model="f.nature">
+                <option value="Debit">Debit (increases with Dr)</option>
+                <option value="Credit">Credit (increases with Cr)</option>
+            </select>
+        </div>
+    </div>
+
+    <div>
+        <label class="label" for="acc-group">Account Group</label>
+        <select id="acc-group" class="select" x-model="f.group">
+            <option value="">Select group...</option>
+            <option>Current Assets</option>
+            <option>Fixed Assets</option>
+            <option>Current Liabilities</option>
+            <option>Long-term Liabilities</option>
+            <option>Equity</option>
+            <option>Revenue</option>
+            <option>Cost of Revenue</option>
+            <option>Operating Expenses</option>
+            <option>Finance Costs</option>
+            <option>Tax Expenses</option>
+        </select>
+    </div>
+
+    <div class="flex flex-wrap gap-5">
+        <label class="flex items-center gap-2">
+            <input type="checkbox" class="checkbox" x-model="f.bank">Bank Account
+        </label>
+        <label class="flex items-center gap-2">
+            <input type="checkbox" class="checkbox" x-model="f.cash">Cash Account
+        </label>
+    </div>
+
+    <p class="hint hint-error" x-show="err" x-cloak>Please fill all required fields.</p>
+</div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" @click="open = false">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="icon-plus"></i>Create Account</button>
+        </div>
+    </form>
+</div>
+
+
+{% endblock %}

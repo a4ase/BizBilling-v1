@@ -1,0 +1,113 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <h1 class="kv-page-title">Bank Reconciliation</h1>
+        <p class="kv-page-desc">Match transactions against bank statement</p>
+    </div>
+</div>
+
+<div class="flex flex-wrap items-center gap-3 mb-4">
+    <select class="select w-auto min-w-72">
+        <option>HDFC Bank — HDFC Current Account</option>
+        <option>SBI — Savings Account</option>
+        <option>Axis Bank — Current Account</option>
+    </select>
+    <p class="text-sm text-muted">Current Balance: <span class="font-semibold tnum">₹31,87,450.00</span></p>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+    <section class="card card-body">
+        <p class="text-sm text-muted">Unreconciled</p>
+        <h2 class="text-2xl font-bold tnum mt-1">5</h2>
+    </section>
+    <section class="card card-body">
+        <p class="text-sm text-muted">Unreconciled Amount</p>
+        <h2 class="text-2xl font-bold tnum mt-1">₹6,67,400.00</h2>
+    </section>
+    <section class="card card-body">
+        <p class="text-sm text-muted">Account Balance</p>
+        <h2 class="text-2xl font-bold tnum mt-1">₹31,87,450.00</h2>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Unreconciled Transactions</h2>
+    </div>
+    <div class="card-body">
+        <table class="w-full text-sm max-sm:block">
+            <thead class="max-sm:sr-only">
+                <tr class="text-start text-xs text-muted">
+                    <th class="pb-2 text-start font-medium">Date</th>
+                    <th class="pb-2 text-start font-medium">Description</th>
+                    <th class="pb-2 text-start font-medium">Reference</th>
+                    <th class="pb-2 text-end font-medium">Amount</th>
+                    <th class="pb-2 text-end font-medium">Action</th>
+                </tr>
+            </thead>
+            <tbody class="max-sm:block max-sm:space-y-3">
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">29/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Interest income - FD</td>
+                    <td class="py-3 pe-3 text-muted">INT/2024015</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-success">+₹15,000.00</td>
+                    <td class="py-3 text-end">
+                        <button type="button" class="btn btn-secondary btn-sm">
+                            <i class="icon-circle-check"></i> Mark Reconciled
+                        </button>
+                    </td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">28/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Bank charges - November</td>
+                    <td class="py-3 pe-3 text-muted">CHG/2024014</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">-₹5,000.00</td>
+                    <td class="py-3 text-end">
+                        <button type="button" class="btn btn-secondary btn-sm">
+                            <i class="icon-circle-check"></i> Mark Reconciled
+                        </button>
+                    </td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">26/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">INV-2024-00008 payment - TCS Phase 1</td>
+                    <td class="py-3 pe-3 text-muted">RTGS/2024013/TCS</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-success">+₹2,12,400.00</td>
+                    <td class="py-3 text-end">
+                        <button type="button" class="btn btn-secondary btn-sm">
+                            <i class="icon-circle-check"></i> Mark Reconciled
+                        </button>
+                    </td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">23/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Salary disbursement - November 2024</td>
+                    <td class="py-3 pe-3 text-muted">NEFT/2024012/PAYROLL</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">-₹3,50,000.00</td>
+                    <td class="py-3 text-end">
+                        <button type="button" class="btn btn-secondary btn-sm">
+                            <i class="icon-circle-check"></i> Mark Reconciled
+                        </button>
+                    </td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">20/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">INV-2024-00007 payment - Reliance Q2</td>
+                    <td class="py-3 pe-3 text-muted">IMPS/2024011/REL</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-success">+₹85,000.00</td>
+                    <td class="py-3 text-end">
+                        <button type="button" class="btn btn-secondary btn-sm">
+                            <i class="icon-circle-check"></i> Mark Reconciled
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

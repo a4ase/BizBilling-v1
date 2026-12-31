@@ -1,0 +1,192 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div x-data="{
+    transferOpen: false,
+    transferErr: false,
+    transfer: {
+        from: '', to: '', amount: '',
+        date: new Date().toLocaleDateString('en-CA'),
+        reference: '', description: ''
+    }
+}">
+
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <span aria-current="page">Banking</span>
+                <span aria-current="page">Fund Transfers</span>
+            </nav>
+            <h1 class="kv-page-title">Fund Transfers</h1>
+            <p class="kv-page-desc">Move funds between bank accounts</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-primary"
+                @click="transferOpen = true; transferErr = false">
+                <i class="icon-plus"></i> New Transfer
+            </button>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Fund Transfers</h2>
+                <p class="card-desc">0 transfers recorded</p>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <table class="w-full text-sm max-sm:block">
+                <thead class="max-sm:sr-only">
+                    <tr class="text-start text-xs text-muted">
+                        <th class="pb-2 text-start font-medium">Date</th>
+                        <th class="pb-2 text-start font-medium">From Account</th>
+                        <th class="pb-2 text-start font-medium"></th>
+                        <th class="pb-2 text-start font-medium">To Account</th>
+                        <th class="pb-2 text-end font-medium">Amount</th>
+                        <th class="pb-2 text-end font-medium">Reference</th>
+                    </tr>
+                </thead>
+                <tbody class="max-sm:block max-sm:space-y-3">
+                    <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3 max-sm:first:border-t">
+                        <td colspan="6" class="py-10 text-center text-muted">
+                            <i class="icon-arrow-left-right text-3xl mb-2"></i>
+                            <p>No transfers recorded yet</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- New Fund Transfer Modal -->
+    <div class="modal" x-show="transferOpen" x-cloak
+        @keydown.escape.window="transferOpen = false">
+
+        <div class="modal-backdrop" x-show="transferOpen"
+            x-transition.opacity @click="transferOpen = false"></div>
+
+        <form class="modal-panel" role="dialog" aria-modal="true"
+            aria-labelledby="transfer-title"
+            x-show="transferOpen" x-transition
+            x-trap.noscroll="transferOpen"
+            @submit.prevent="
+                if (!transfer.from || !transfer.to ||
+                    transfer.from === transfer.to ||
+                    !transfer.amount || Number(transfer.amount) <= 0 ||
+                    !transfer.date) {
+                    transferErr = true;
+                    return;
+                }
+
+                $store.toasts.push({
+                    title: 'Transfer successful',
+                    text: 'Fund transfer recorded successfully.',
+                    type: 'success'
+                });
+
+                transferOpen = false;
+                transferErr = false;
+                transfer = {
+                    from: '', to: '', amount: '',
+                    date: new Date().toLocaleDateString('en-CA'),
+                    reference: '', description: ''
+                };
+            ">
+
+            <div class="modal-header">
+                <h2 class="modal-title" id="transfer-title">New Fund Transfer</h2>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm"
+                    aria-label="Close" @click="transferOpen = false">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+
+            <div class="modal-body space-y-4">
+                <div>
+                    <label class="label" for="transfer-from">From Account *</label>
+                    <select id="transfer-from" class="select"
+                        x-model="transfer.from"
+                        :class="transferErr && !transfer.from && 'is-invalid'">
+                        <option value="">Select account...</option>
+                        <option>HDFC Bank — HDFC Current Account</option>
+                        <option>SBI — SBI Savings Account</option>
+                        <option>Axis Bank — Axis Bank OD Account</option>
+                        <option>Cash — Petty Cash</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label" for="transfer-to">To Account *</label>
+                    <select id="transfer-to" class="select"
+                        x-model="transfer.to"
+                        :class="transferErr && (!transfer.to || transfer.from === transfer.to) && 'is-invalid'">
+                        <option value="">Select account...</option>
+                        <option>HDFC Bank — HDFC Current Account</option>
+                        <option>SBI — SBI Savings Account</option>
+                        <option>Axis Bank — Axis Bank OD Account</option>
+                        <option>Cash — Petty Cash</option>
+                    </select>
+                    <p class="hint hint-error"
+                        x-show="transferErr && transfer.from && transfer.from === transfer.to"
+                        x-cloak>
+                        From and To accounts must be different.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="label" for="transfer-amount">Amount *</label>
+                        <input id="transfer-amount" type="number" class="input"
+                            placeholder="0.00" min="0.01" step="0.01"
+                            x-model="transfer.amount"
+                            :class="transferErr && (!transfer.amount || Number(transfer.amount) <= 0) && 'is-invalid'">
+                    </div>
+                    <div>
+                        <label class="label" for="transfer-date">Date *</label>
+                        <input id="transfer-date" type="date" class="input"
+                            x-model="transfer.date"
+                            :class="transferErr && !transfer.date && 'is-invalid'">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="transfer-reference">Reference</label>
+                    <input id="transfer-reference" type="text" class="input"
+                        placeholder="Enter reference number"
+                        x-model="transfer.reference">
+                </div>
+
+                <div>
+                    <label class="label" for="transfer-description">Description</label>
+                    <textarea id="transfer-description" class="input" rows="3"
+                        placeholder="Enter description"
+                        x-model="transfer.description"></textarea>
+                </div>
+
+                <p class="hint hint-error"
+                    x-show="transferErr && (!transfer.from || !transfer.to || !transfer.amount || Number(transfer.amount) <= 0 || !transfer.date)"
+                    x-cloak>
+                    Please fill all required fields correctly.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    @click="transferOpen = false">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="icon-arrow-left-right"></i> Transfer Funds
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

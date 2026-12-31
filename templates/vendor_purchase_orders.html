@@ -1,0 +1,182 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div x-data="purchaseOrders()">
+
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <a href="{% url 'vendors' %}">Vendors</a>
+                <span aria-current="page">Purchase Orders</span>
+            </nav>
+            <h1 class="kv-page-title">Purchase Orders</h1>
+            <p class="kv-page-desc">Manage orders placed with vendors</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'create_purchase_order' %}" class="btn btn-primary">
+                <i class="icon-plus"></i> New PO
+            </a>
+        </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox"><i class="icon-shopping-cart"></i></span>
+            <div>
+                <div class="stat-value" x-text="orders.length"></div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+        </div>
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox ibox-info"><i class="icon-indian-rupee"></i></span>
+            <div>
+                <div class="stat-value" x-text="money(totalValue)"></div>
+                <div class="stat-label">Total Value</div>
+            </div>
+        </div>
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox ibox-success"><i class="icon-check-circle"></i></span>
+            <div>
+                <div class="stat-value" x-text="confirmed"></div>
+                <div class="stat-label">Confirmed</div>
+            </div>
+        </div>
+        <div class="card card-body flex items-center gap-3">
+            <span class="ibox ibox-success"><i class="icon-package-check"></i></span>
+            <div>
+                <div class="stat-value" x-text="received"></div>
+                <div class="stat-label">Received</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card-header flex flex-wrap items-center gap-2">
+            <div class="input-group flex-1">
+                <i class="icon-search input-icon"></i>
+                <input type="search" class="input input-sm"
+                    placeholder="Search PO number or vendor..."
+                    aria-label="Search purchase orders" x-model="query">
+            </div>
+            <input type="date" class="input input-sm w-auto"
+                aria-label="From date" x-model="fromDate">
+            <input type="date" class="input input-sm w-auto"
+                aria-label="To date" x-model="toDate">
+            <select class="select input-sm w-auto" x-model="vendor">
+                <option value="">All Vendors</option>
+                <template x-for="v in vendors" :key="v">
+                    <option :value="v" x-text="v"></option>
+                </template>
+            </select>
+            <select class="select input-sm w-auto" x-model="status">
+                <option value="">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Received">Received</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" @click="resetFilters()">
+                Reset
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>PO Number</th>
+                        <th>Vendor</th>
+                        <th>Order Date</th>
+                        <th>Expected Delivery</th>
+                        <th class="text-end">Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="(po, index) in filtered" :key="po.number">
+                        <tr class="cursor-pointer">
+                            <td class="tnum font-medium whitespace-nowrap" x-text="po.number"></td>
+                            <td class="font-medium" x-text="po.vendor"></td>
+                            <td class="text-muted whitespace-nowrap" x-text="po.date"></td>
+                            <td class="text-muted whitespace-nowrap" x-text="po.delivery"></td>
+                            <td class="text-end tnum whitespace-nowrap" x-text="money(po.total)"></td>
+                            <td>
+                                <span class="badge" :class="badges[po.status]" x-text="po.status"></span>
+                            </td>
+                        </tr>
+                    </template>
+                    <tr x-show="filtered.length === 0" x-cloak>
+                        <td colspan="6">
+                            <div class="empty py-12">
+                                <i class="icon-shopping-cart text-3xl"></i>
+                                <p class="mt-2 font-medium text-fg">No purchase orders found</p>
+                                <p class="text-sm">Try adjusting your filters or create a new PO</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+function purchaseOrders() {
+    return {
+        query: '',
+        vendor: '',
+        status: '',
+        fromDate: '',
+        toDate: '',
+        badges: {
+            Draft: 'badge-outline',
+            Pending: 'badge-warning',
+            Confirmed: 'badge-info',
+            Received: 'badge-success',
+            Cancelled: 'badge-danger'
+        },
+        orders: [],
+        get vendors() {
+            return [...new Set(this.orders.map(o => o.vendor))];
+        },
+        get filtered() {
+            const q = this.query.trim().toLowerCase();
+            return this.orders.filter(o => {
+                const date = o.dateRaw;
+                return (!this.vendor || o.vendor === this.vendor) &&
+                    (!this.status || o.status === this.status) &&
+                    (!this.fromDate || date >= this.fromDate) &&
+                    (!this.toDate || date <= this.toDate) &&
+                    (o.number + ' ' + o.vendor).toLowerCase().includes(q);
+            });
+        },
+        get totalValue() {
+            return this.orders.reduce((sum, o) => sum + o.total, 0);
+        },
+        get confirmed() {
+            return this.orders.filter(o => o.status === 'Confirmed').length;
+        },
+        get received() {
+            return this.orders.filter(o => o.status === 'Received').length;
+        },
+        money(v) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency', currency: 'INR'
+            }).format(v);
+        },
+        resetFilters() {
+            this.query = '';
+            this.vendor = '';
+            this.status = '';
+            this.fromDate = '';
+            this.toDate = '';
+        }
+    };
+}
+</script>
+
+{% endblock %}

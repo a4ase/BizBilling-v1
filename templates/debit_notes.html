@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{%  url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Chart of Accounts</span>
+        </nav>
+        <h1 class="kv-page-title">Chart of Accounts</h1>
+        <p class="kv-page-desc">Manage your company's account structure</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-primary"
+                @click="open = true; err = false">
+            <i class="icon-plus"></i>Create Account
+        </button>
+    </div>
+</div>
+
+{% endblock %}

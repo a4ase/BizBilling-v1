@@ -1,0 +1,239 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard' %}">Home</a>
+    <a href="{% url 'sales_invoices' %}">
+        {% if invoice_mode == 'purchase_bill' %}Purchase Bills
+        {% elif invoice_mode == 'credit_note' %}Credit Notes
+        {% elif invoice_mode == 'proforma' %}Proforma Invoices
+        {% elif invoice_mode == 'recurring' %}Recurring Invoices
+        {% else %}Sales Invoices{% endif %}
+    </a>
+    <a href="{% url 'invoice_detail' invoice_id %}?type={{ invoice_mode }}">Details</a>
+    <span aria-current="page">Edit</span>
+</nav>
+
+<h1 class="kv-page-title">
+    {% if invoice_mode == 'purchase_bill' %}Edit Purchase Bill
+    {% elif invoice_mode == 'credit_note' %}Edit Credit Note
+    {% elif invoice_mode == 'proforma' %}Edit Proforma Invoice
+    {% elif invoice_mode == 'recurring' %}Edit Recurring Invoice
+    {% else %}Edit Sales Invoice{% endif %}
+</h1>
+    </div>
+</div>
+
+<form novalidate x-data="editInvoice()" @submit.prevent="send()">
+    <div class="grid gap-4">
+
+        <!-- Customer Details -->
+        <section class="card">
+            <div class="card-header">
+<h2 class="card-title">
+    {% if invoice_mode == 'purchase_bill' %}Vendor & Bill Details
+    {% elif invoice_mode == 'credit_note' %}Customer & Credit Note Details
+    {% elif invoice_mode == 'proforma' %}Customer & Proforma Details
+    {% elif invoice_mode == 'recurring' %}Customer & Recurring Details
+    {% else %}Customer & Invoice Details{% endif %}
+</h2>            </div>
+            <div class="card-body grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+<label class="label">
+    {% if invoice_mode == 'purchase_bill' %}Vendor
+    {% else %}Customer{% endif %}
+    <span class="text-danger">*</span>
+</label>                    <select class="select" x-model="clientId">
+                        <template x-for="c in clients" :key="c.id">
+                            <option :value="c.id" x-text="c.name"></option>
+                        </template>
+                    </select>
+<div class="rounded-lg border border-line bg-surface-2 p-2 text-xs text-muted mt-1 flex flex-wrap items-center gap-x-4 gap-y-1" x-show="client" x-cloak>
+    <span><i class="icon-mail"></i> <span x-text="client?.email"></span></span>
+    <span><i class="icon-phone"></i> <span x-text="client?.phone"></span></span>
+    <span><i class="icon-file-text"></i> GSTIN: <span x-text="client?.gstin"></span></span>
+    <span><i class="icon-map-pin"></i> <span x-text="client?.address"></span></span>
+</div>
+                </div>
+
+                <div>
+                    <label class="label">Currency</label>
+                    <select class="select" x-model="currency">
+                        <option value="INR">INR — Indian Rupee</option>
+                        <option value="USD">USD — US Dollar</option>
+                        <option value="EUR">EUR — Euro</option>
+                        <option value="GBP">GBP — British Pound</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label">Place of Supply</label>
+                    <input type="text" class="input" x-model="placeOfSupply" placeholder="e.g. Maharashtra">
+                </div>
+                <div>
+<label class="label">
+    {% if invoice_mode == 'purchase_bill' %}Bill Date *
+    {% elif invoice_mode == 'credit_note' %}Credit Note Date *
+    {% else %}Invoice Date *{% endif %}
+</label>                    <input type="date" class="input" x-model="issued">
+                </div>
+                <div>
+                    <label class="label">Due Date</label>
+                    <input type="date" class="input" x-model="due">
+                </div>
+            </div>
+        </section>
+
+        <!-- Line Items -->
+        <section class="card">
+            <div class="card-header flex-wrap gap-2">
+                <h2 class="card-title">Line Items</h2>
+                <button type="button" class="btn btn-primary btn-sm" @click="addItem()">
+                    <i class="icon-plus"></i> Add Line
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item / Description</th>
+                                <th>HSN/SAC</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Disc%</th>
+                                <th>Tax</th>
+                                <th class="text-end">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="(l,i) in items" :key="l.id">
+                                <tr>
+                                    <td>
+                                        <input class="input input-sm" placeholder="Item name *" x-model="l.desc">
+                                        <input class="input input-sm mt-1" placeholder="Description (optional)" x-model="l.description">
+                                    </td>
+                                    <td><input class="input input-sm" placeholder="HSN/SAC" x-model="l.hsn"></td>
+                                    <td><input type="number" min="1" class="input input-sm w-16" x-model.number="l.qty"></td>
+                                    <td><input type="number" min="0" class="input input-sm w-24" x-model.number="l.rate"></td>
+                                    <td><input type="number" min="0" max="100" class="input input-sm w-16" x-model.number="l.discount"></td>
+                                    <td>
+                                        <select class="select input-sm w-20" x-model.number="l.taxRate">
+                                            <option value="0">0%</option>
+                                            <option value="5">5%</option>
+                                            <option value="12">12%</option>
+                                            <option value="18">18%</option>
+                                            <option value="28">28%</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-end font-medium whitespace-nowrap" x-text="money(lineTotal(l))"></td>
+                                    <td>
+                                        <button type="button" class="btn btn-ghost btn-icon btn-sm" :disabled="items.length===1" @click="items.splice(i,1)">
+                                            <i class="icon-trash-2"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-body border-t border-line">
+                <div class="grid gap-2 sm:w-72 sm:ml-auto text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="font-medium" x-text="money(subtotal)"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-muted">GST</span>
+                        <span class="font-medium" x-text="money(gst)"></span>
+                    </div>
+                    <div class="flex justify-between border-t border-line pt-3">
+                        <span class="font-semibold">Grand Total</span>
+                        <span class="text-xl font-semibold" x-text="money(total)"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notes & Terms -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Notes & Terms</h2>
+            </div>
+            <div class="card-body grid gap-4">
+                <div>
+                    <label class="label">Customer Notes</label>
+                    <textarea class="textarea" rows="3" x-model="notes" placeholder="Thank you for your business…"></textarea>
+                </div>
+                <div>
+                    <label class="label">Terms & Conditions</label>
+                    <textarea class="textarea" rows="3" x-model="terms" placeholder="Payment terms, delivery terms…"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <div class="flex justify-end gap-2">
+<a href="{% url 'invoice_detail' invoice_id %}?type={{ invoice_mode }}" class="btn btn-ghost">Cancel</a>            <button type="submit" class="btn btn-primary">
+                <i class="icon-check"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+function editInvoice() {
+    return {
+        clients: [
+            {id:1,name:'Mahindra & Mahindra — 27AABCM1852P1ZL',email:'payments@mahindra.com',phone:'022-24901441',gstin:'27AABCM1852P1ZL',address:'Mumbai, Maharashtra'}
+        ],
+        clientId:1,
+        currency:'INR',
+        placeOfSupply:'Maharashtra',
+        issued:'2026-12-25',
+        due:'2027-01-24',
+        notes:'',
+        terms:'',
+        items:[
+            {id:1,desc:'',description:'',hsn:'',qty:1,rate:0,discount:0,taxRate:0}
+        ],
+        get client() {
+            return this.clients.find(c=>c.id==this.clientId);
+        },
+        get subtotal() {
+            return this.items.reduce((s,l)=>s+(Number(l.qty)||0)*(Number(l.rate)||0)*(1-(Number(l.discount)||0)/100),0);
+        },
+        get gst() {
+            return this.items.reduce((s,l)=>s+this.lineTax(l),0);
+        },
+        get total() {
+            return this.subtotal+this.gst;
+        },
+        lineTax(l) {
+            return (Number(l.qty)||0)*(Number(l.rate)||0)*(1-(Number(l.discount)||0)/100)*(Number(l.taxRate)||0)/100;
+        },
+        lineTotal(l) {
+            return (Number(l.qty)||0)*(Number(l.rate)||0)*(1-(Number(l.discount)||0)/100)+this.lineTax(l);
+        },
+        money(v) {
+            return new Intl.NumberFormat('en-IN',{style:'currency',currency:this.currency}).format(v||0);
+        },
+        addItem() {
+            this.items.push({id:Date.now(),desc:'',description:'',hsn:'',qty:1,rate:0,discount:0,taxRate:18});
+        },
+        send() {
+            if (!this.clientId || !this.issued || !this.items.some(l=>l.desc.trim())) {
+                this.$store.toasts.push({title:'Missing details',text:'Please fill customer, invoice date and at least one item.',type:'danger'});
+                return;
+            }
+            this.$store.toasts.push({title:'Form validated',text:'Backend update API needs to be connected.',type:'info'});
+        }
+    };
+}
+</script>
+
+{% endblock %}

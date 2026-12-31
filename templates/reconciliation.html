@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{%  url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Reconciliation</span>
+        </nav>
+        <h1 class="kv-page-title">Accounts Reconciliation</h1>
+        <p class="kv-page-desc">Match bank transactions against your book entries</p>
+    </div>
+</div>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox"><i class="icon-landmark"></i></span>
+        <div>
+            <div class="stat-value">1</div>
+            <div class="stat-label">Accounts to Reconcile</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-success"><i class="icon-circle-check"></i></span>
+        <div>
+            <div class="stat-value">0</div>
+            <div class="stat-label">Reconciled This Month</div>
+        </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-danger"><i class="icon-triangle-alert"></i></span>
+        <div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">Unmatched Entries</div>
+        </div>
+    </div>
+</div>
+
+
+<div x-data="reconcile()" class="grid gap-4">
+
+  <!-- Bank accounts -->
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Bank Accounts</h2></div>
+    <div class="card-body">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <template x-for="a in accounts" :key="a.id">
+          <div class="card card-body cursor-pointer" role="button" tabindex="0"
+               :class="account.id === a.id && 'bg-primary-soft'"
+               @click="pick(a)" @keydown.enter="pick(a)">
+            <div class="font-semibold" x-text="a.name"></div>
+            <div class="text-sm text-muted" x-text="a.info"></div>
+            <div class="mt-3 text-lg font-semibold tnum" x-text="money(a.balance)"></div>
+            <div class="mt-3 text-xs text-muted">Never reconciled</div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Unreconciled table -->
+  <section class="card">
+<div class="card-header">
+    <h2 class="card-title" x-text="'Unreconciled — ' + account.name"></h2>
+    <div class="flex flex-wrap items-center gap-2">
+        <input type="date" class="input w-auto" aria-label="From date" x-model="from" @change="selected = []">
+        <span class="text-muted">–</span>
+        <input type="date" class="input w-auto" aria-label="To date" x-model="to" @change="selected = []">
+
+        <button type="button" class="btn btn-success btn-sm" x-show="selected.length" x-cloak>
+            <i class="icon-check-circle"></i>
+            Reconcile <span x-text="selected.length"></span> selected
+        </button>
+    </div>
+</div>
+
+    <div class="table-wrap relative">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th class="w-px pe-0">
+              <input type="checkbox" class="checkbox" aria-label="Select all rows"
+                     :checked="filtered.length && selected.length === filtered.length"
+                     x-effect="$el.indeterminate = selected.length > 0 && selected.length < filtered.length"
+                     @change="selected = $el.checked ? filtered.map(r => String(r.id)) : []">
+            </th>
+            <th>Date</th><th>Description</th><th>Reference</th><th>Type</th>
+            <th class="text-end">Amount</th><th class="text-end">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="r in filtered" :key="r.id">
+            <tr :class="selected.includes(String(r.id)) && 'bg-primary-soft hover:bg-primary-soft'">
+              <td class="pe-0"><input type="checkbox" class="checkbox" :value="r.id" x-model="selected" :aria-label="'Select ' + r.desc"></td>
+              <td class="whitespace-nowrap tnum" x-text="r.date.split('-').reverse().join('/')"></td>
+              <td x-text="r.desc"></td>
+              <td class="font-mono text-sm" x-text="r.ref"></td>
+              <td><span class="badge" :class="r.amount > 0 ? 'badge-success' : 'badge-danger'" x-text="r.amount > 0 ? 'Credit' : 'Debit'"></span></td>
+              <td class="text-end">
+                <span class="trend tnum" :class="r.amount > 0 ? 'trend-up' : 'trend-down'"
+                      x-text="(r.amount > 0 ? '+' : '-') + money(Math.abs(r.amount))"></span>
+              </td>
+              <td class="text-end text-muted">—</td>
+            </tr>
+          </template>
+          <tr x-show="!filtered.length" x-cloak>
+            <td colspan="7"><div class="empty">No unreconciled entries</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('reconcile', () => ({
+    accounts: [
+      { id: 1, name: 'HDFC Current Account', info: 'HDFC Bank · 50200012345678', balance: 3187450 },
+      { id: 2, name: 'SBI Savings Account', info: 'SBI · 33456789012345', balance: 687320 },
+      { id: 3, name: 'Axis Bank OD Account', info: 'Axis Bank · 91234567890123', balance: 945200 },
+      { id: 4, name: 'Petty Cash', info: 'Cash · 0000000000', balance: 24500 }
+    ],
+    rows: [
+      { id: 1, account: 1, date: '2026-12-27', desc: 'Interest income - FD', ref: 'INT/2024015', amount: 15000 },
+      { id: 2, account: 1, date: '2026-12-26', desc: 'Bank charges - November', ref: 'CHG/2024014', amount: -5000 },
+      { id: 3, account: 1, date: '2026-12-24', desc: 'INV-2024-00008 payment - TCS Phase 1', ref: 'RTGS/2024013/TCS', amount: 212400 },
+      { id: 4, account: 1, date: '2026-12-21', desc: 'Salary disbursement - November 2024', ref: 'NEFT/2024012/PAYROLL', amount: -350000 },
+      { id: 5, account: 1, date: '2026-12-18', desc: 'INV-2024-00007 payment - Reliance Q2', ref: 'IMPS/2024011/REL', amount: 85000 },
+      { id: 6, account: 2, date: '2026-12-22', desc: 'Savings interest', ref: 'INT/SBI/001', amount: 3200 },
+      { id: 7, account: 3, date: '2026-12-20', desc: 'OD interest charge', ref: 'CHG/AXIS/001', amount: -7800 },
+      { id: 8, account: 4, date: '2026-12-19', desc: 'Office supplies', ref: 'PC/001', amount: -1200 }
+    ],
+    account: {},
+    selected: [],
+    from: '',
+    to: '',
+
+    init() { this.account = this.accounts[0]; },
+
+    pick(a) {
+      this.account = a;
+      this.selected = [];
+    },
+
+    get filtered() {
+      return this.rows.filter(r => r.account === this.account.id
+        && (!this.from || r.date >= this.from)
+        && (!this.to || r.date <= this.to));
+    },
+
+    money(v) {
+      return '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }));
+});
+</script>
+{% endblock %}
+

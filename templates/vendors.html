@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div x-data="vendorsPage()">
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <span aria-current="page">Vendors</span>
+            </nav>
+            <h1 class="kv-page-title">Vendors</h1>
+            <p class="kv-page-desc">Manage your vendors and supplier information.</p>
+        </div>
+        <button type="button" class="btn btn-primary" @click="open = true; err = false">
+            <i class="icon-plus"></i> Add Vendor
+        </button>
+    </div>
+
+    <section class="card">
+        <div class="card-header flex-wrap">
+            <div class="flex flex-1 flex-wrap items-center gap-2">
+                <div class="input-group w-full sm:w-72">
+                    <i class="icon-search input-icon"></i>
+                    <input type="search" class="input input-sm"
+                        placeholder="Search vendors by name, email, or GST..."
+                        x-model="query" @input="page = 1">
+                </div>
+                <div class="flex flex-wrap items-center gap-1">
+                    <button type="button" class="btn btn-sm"
+                        :class="statusFilter === '' ? 'btn-primary' : 'btn-ghost'"
+                        @click="statusFilter = ''; page = 1">All</button>
+                    <button type="button" class="btn btn-sm"
+                        :class="statusFilter === 'Active' ? 'btn-primary' : 'btn-ghost'"
+                        @click="statusFilter = 'Active'; page = 1">Active</button>
+                    <button type="button" class="btn btn-sm"
+                        :class="statusFilter === 'Inactive' ? 'btn-primary' : 'btn-ghost'"
+                        @click="statusFilter = 'Inactive'; page = 1">Inactive</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm"
+                    x-show="query || statusFilter" x-cloak
+                    @click="query = ''; statusFilter = ''; page = 1">
+                    <i class="icon-x"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Vendor</th>
+                        <th>GST Number</th>
+                        <th>City</th>
+                        <th class="text-end">Outstanding</th>
+                        <th>Payment Terms</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+<template x-for="v in paged" :key="v.id">
+    <tr class="cursor-pointer" @click="window.location.href = `/vendors/${v.id}`">
+        <td>
+            <div class="flex items-center gap-3">
+                <span class="avatar" x-text="v.initials"></span>
+                <div class="min-w-0">
+                    <div class="font-medium" x-text="v.name"></div>
+                    <div class="text-xs text-muted" x-text="v.email"></div>
+                </div>
+            </div>
+        </td>
+        <td x-text="v.gst"></td>
+        <td class="text-muted" x-text="v.city"></td>
+        <td class="text-end tnum font-medium"
+            :class="v.outstanding ? 'text-danger' : 'text-success'"
+            x-text="money(v.outstanding)"></td>
+        <td x-text="v.paymentTerms"></td>
+        <td>
+            <span class="badge badge-dot"
+                :class="v.status === 'Active' ? 'badge-success' : 'badge-danger'"
+                x-text="v.status"></span>
+        </td>
+    </tr>
+</template>
+                    <tr x-show="!filtered.length" x-cloak>
+                        <td colspan="6">
+                            <div class="empty">
+                                <i class="icon-users text-3xl"></i>
+                                <p class="mt-2 font-medium text-fg">No vendors found</p>
+                                <p class="text-sm">Try another search or reset the filters.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+            <span>
+                Showing <strong class="text-fg tnum" x-text="from"></strong>–
+                <strong class="text-fg tnum" x-text="to"></strong> of
+                <strong class="text-fg tnum" x-text="filtered.length"></strong> vendors
+            </span>
+            <nav class="pagination" aria-label="Pagination">
+                <button type="button" class="page-link"
+                    :class="page === 1 && 'is-disabled'" :disabled="page === 1"
+                    @click="page--">
+                    <i class="icon-chevron-left"></i>
+                </button>
+                <template x-for="n in pages" :key="n">
+                    <button type="button" class="page-link"
+                        :class="page === n && 'is-active'"
+                        @click="page = n" x-text="n"></button>
+                </template>
+                <button type="button" class="page-link"
+                    :class="page === pages && 'is-disabled'" :disabled="page === pages"
+                    @click="page++">
+                    <i class="icon-chevron-right"></i>
+                </button>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Add Vendor Modal -->
+    <div class="modal" x-show="open" x-cloak @keydown.escape.window="open = false">
+        <div class="modal-backdrop" x-show="open" x-transition.opacity
+            @click="open = false"></div>
+
+        <form class="modal-panel" role="dialog" aria-modal="true"
+            aria-labelledby="vendor-title" x-show="open" x-transition
+            x-trap.noscroll="open" novalidate @submit.prevent="addVendor()">
+
+            <div class="modal-header">
+                <h2 class="modal-title" id="vendor-title">Add New Vendor</h2>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm"
+                    aria-label="Close" @click="open = false">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+
+<div class="modal-body space-y-4">
+    <div>
+        <label class="label">Vendor Name *</label>
+        <input type="text" class="input" placeholder="Vendor name" x-model="f.name">
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+            <label class="label">Email</label>
+            <input type="email" class="input" placeholder="email@company.com" x-model="f.email">
+        </div>
+        <div>
+            <label class="label">Phone</label>
+            <input type="text" class="input" placeholder="Enter phone number" x-model="f.phone">
+        </div>
+        <div>
+            <label class="label">GST Number</label>
+            <input type="text" class="input" placeholder="GSTIN" x-model="f.gst">
+        </div>
+        <div>
+            <label class="label">PAN Number</label>
+            <input type="text" class="input" placeholder="PAN Number" x-model="f.pan">
+        </div>
+        <div>
+            <label class="label">City</label>
+            <input type="text" class="input" placeholder="Enter city" x-model="f.city">
+        </div>
+        <div>
+            <label class="label">State</label>
+            <input type="text" class="input" placeholder="Enter state" x-model="f.state">
+        </div>
+        <div>
+            <label class="label">Payment Terms (days)</label>
+            <input type="number" min="0" class="input" placeholder="e.g. 30" x-model="f.paymentTerms">
+        </div>
+        <div>
+            <label class="label">Credit Limit (₹)</label>
+            <input type="number" min="0" step="0.01" class="input" placeholder="Enter credit limit"
+                x-model="f.creditLimit">
+        </div>
+    </div>
+    <p class="hint hint-error" x-show="err" x-cloak>
+        Enter a valid vendor name.
+    </p>
+</div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @click="open = false">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="icon-plus"></i> Add Vendor
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function vendorsPage() {
+    return {
+        query: '', statusFilter: '', page: 1, perPage: 5,
+        open: false, err: false,
+        f: {name: '', email: '', gst: '', city: '', paymentTerms: '30 days', outstanding: 0},
+        rows: [
+            {id:1, initials:'MI', name:'Microsoft India', email:'billing@microsoft.in', gst:'29AABCM6519Q1ZJ', city:'Hyderabad', outstanding:45000, paymentTerms:'30 days', status:'Active'},
+            {id:2, initials:'GC', name:'Google Cloud India', email:'invoices@google.com', gst:'29AABCG0434M1ZD', city:'Bangalore', outstanding:38000, paymentTerms:'30 days', status:'Active'},
+            {id:3, initials:'AW', name:'Amazon Web Services', email:'aws-billing@amazon.com', gst:'29AABCA4268J1ZM', city:'Mumbai', outstanding:22000, paymentTerms:'30 days', status:'Active'},
+            {id:4, initials:'ZC', name:'Zoho Corporation', email:'billing@zoho.com', gst:'33AAACZ2329H1ZB', city:'Chennai', outstanding:8500, paymentTerms:'15 days', status:'Active'},
+            {id:5, initials:'RJ', name:'Reliance Jio Infocomm', email:'enterprise@jio.com', gst:'27AABCR5055K1ZA', city:'Mumbai', outstanding:12000, paymentTerms:'30 days', status:'Active'},
+            {id:6, initials:'S&', name:'Sharma & Associates', email:'ca@sharmaassoc.com', gst:'07BBBPS1234A1ZW', city:'Delhi', outstanding:55000, paymentTerms:'30 days', status:'Active'},
+            {id:7, initials:'QC', name:'Quick Clean Services', email:'accounts@quickclean.in', gst:'27AADCQ1234E1ZP', city:'Mumbai', outstanding:5000, paymentTerms:'15 days', status:'Active'},
+            {id:8, initials:'HI', name:'HP India Sales Pvt Ltd', email:'hpindia-billing@hp.com', gst:'33AAACH0456P1ZE', city:'Chennai', outstanding:128000, paymentTerms:'45 days', status:'Active'}
+        ],
+        addVendor() {
+            if (!this.f.name.trim() || !/^\S+@\S+\.\S+$/.test(this.f.email)) {
+                this.err = true;
+                return;
+            }
+            let name = this.f.name.trim();
+            this.rows.unshift({
+                id: Date.now(),
+                initials: name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase(),
+                name, email: this.f.email.trim(), gst: this.f.gst,
+                city: this.f.city, outstanding: Number(this.f.outstanding) || 0,
+                paymentTerms: this.f.paymentTerms, status: 'Active'
+            });
+            this.page = 1;
+            this.query = '';
+            this.statusFilter = '';
+            this.open = false;
+            this.err = false;
+            this.$store.toasts.push({
+                title: 'Vendor added',
+                text: name + ' was added successfully.',
+                type: 'success'
+            });
+            this.f = {name:'', email:'', gst:'', city:'', paymentTerms:'30 days', outstanding:0};
+        },
+        get filtered() {
+            let q = this.query.toLowerCase();
+            return this.rows.filter(v =>
+                (!this.statusFilter || v.status === this.statusFilter) &&
+                (!q || [v.name, v.email, v.gst, v.city].some(x => String(x || '').toLowerCase().includes(q)))
+            );
+        },
+        get pages() { return Math.max(1, Math.ceil(this.filtered.length / this.perPage)); },
+        get paged() { return this.filtered.slice((this.page - 1) * this.perPage, this.page * this.perPage); },
+        get from() { return this.filtered.length ? (this.page - 1) * this.perPage + 1 : 0; },
+        get to() { return Math.min(this.page * this.perPage, this.filtered.length); },
+        money(v) {
+            return new Intl.NumberFormat('en-IN', {
+                style:'currency', currency:'INR', minimumFractionDigits:2
+            }).format(v);
+        }
+    };
+}
+</script>
+
+{% endblock %}

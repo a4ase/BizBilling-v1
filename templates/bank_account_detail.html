@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div class="flex items-center gap-3">
+        <a href="{% url 'bank_accounts' %}" class="text-muted"><i class="icon-arrow-left"></i></a>
+        <div>
+            <h1 class="kv-page-title">HDFC Current Account</h1>
+            <p class="kv-page-desc">HDFC Bank · ****5678</p>
+        </div>
+    </div>
+    <a href="{% url 'edit_bank_account' account_id %}" class="btn btn-secondary">
+        <i class="icon-edit"></i> Edit
+    </a>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+<section class="card card-body bg-primary text-white">
+    <p class="text-sm text-white opacity-80">Current Balance</p>
+    <h2 class="text-3xl text-white font-bold tnum mt-2">₹31,87,450.00</h2>
+</section>
+    <section class="card card-body">
+        <p class="text-sm text-muted">Account Type</p>
+        <h2 class="text-lg font-bold mt-2">Current</h2>
+    </section>
+    <section class="card card-body">
+        <p class="text-sm text-muted">IFSC Code</p>
+        <h2 class="text-lg font-bold mt-2">HDFC0001234</h2>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Transaction History</h2>
+    </div>
+    <div class="card-body">
+        <table class="w-full text-sm max-sm:block">
+            <thead class="max-sm:sr-only">
+                <tr class="text-start text-xs text-muted">
+                    <th class="pb-2 text-start font-medium">Date</th>
+                    <th class="pb-2 text-start font-medium">Description</th>
+                    <th class="pb-2 text-start font-medium">Reference</th>
+                    <th class="pb-2 text-end font-medium">Amount</th>
+                    <th class="pb-2 text-end font-medium">Status</th>
+                </tr>
+            </thead>
+            <tbody class="max-sm:block max-sm:space-y-3">
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">29/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Interest income - FD</td>
+                    <td class="py-3 pe-3 text-muted">INT/2024015</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-success">↘ ₹15,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">28/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Bank charges - November</td>
+                    <td class="py-3 pe-3 text-muted">CHG/2024014</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">↗ ₹5,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">23/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Salary disbursement - November 2024</td>
+                    <td class="py-3 pe-3 text-muted">NEFT/2024012/PAYROLL</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">↗ ₹3,50,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-warning">Unreconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">15/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Office rent - November 2024</td>
+                    <td class="py-3 pe-3 text-muted">NEFT/2024010/RENT</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">↗ ₹28,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">08/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">HDFC Bank - Project advance</td>
+                    <td class="py-3 pe-3 text-muted">RTGS/2024008/HDFC</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-success">↘ ₹12,00,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">02/12/2026</td>
+                    <td class="py-3 pe-3 font-medium">Salary disbursement - October 2024</td>
+                    <td class="py-3 pe-3 text-muted">NEFT/2024006/PAYROLL</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">↗ ₹3,50,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">22/11/2026</td>
+                    <td class="py-3 pe-3 font-medium">Microsoft India - Bill payment</td>
+                    <td class="py-3 pe-3 text-muted">NEFT/2024004/MS</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">↗ ₹59,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">17/11/2026</td>
+                    <td class="py-3 pe-3 font-medium">INV-2024-00002 payment - TCS</td>
+                    <td class="py-3 pe-3 text-muted">RTGS/2024003/TCS</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-success">↘ ₹2,95,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+                <tr class="border-t border-line max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-3">
+                    <td class="py-3 pe-3 text-muted">10/11/2026</td>
+                    <td class="py-3 pe-3 font-medium">Advance salary payment - October</td>
+                    <td class="py-3 pe-3 text-muted">NEFT/2024002/SAL</td>
+                    <td class="py-3 pe-3 text-end font-medium tnum text-danger">↗ ₹50,000.00</td>
+                    <td class="py-3 text-end"><span class="badge badge-success">Reconciled</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

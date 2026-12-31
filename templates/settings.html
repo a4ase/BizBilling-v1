@@ -1,0 +1,288 @@
+    {% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'settings_page' %}">Settings</a>
+            <span aria-current="page">Account Settings</span>
+        </nav>
+        <h1 class="kv-page-title">Account Settings</h1>
+        <p class="kv-page-desc">Manage your profile, security, billing and connected tools.</p>
+    </div>
+</div>
+
+
+<div x-data="{ tab: 'company' }">
+    <div class="tabs-pill" role="tablist">
+        <button type="button" role="tab" class="tab" :class="tab === 'company' && 'is-active'" @click="tab = 'company'"><i class="icon-building"></i>Company</button>
+        <button type="button" role="tab" class="tab" :class="tab === 'notifications' && 'is-active'" @click="tab = 'notifications'"><i class="icon-bell"></i>Notifications</button>
+        <button type="button" role="tab" class="tab" :class="tab === 'security' && 'is-active'" @click="tab = 'security'"><i class="icon-shield"></i>Security</button>
+        <button type="button" role="tab" class="tab" :class="tab === 'billing' && 'is-active'" @click="tab = 'billing'"><i class="icon-credit-card"></i>Billing</button>
+    </div>
+
+    <div class="mt-4" role="tabpanel">
+        <form method="post" x-show="tab === 'company'">
+            {% csrf_token %}
+            <section class="card">
+                <div class="card-header"><h2 class="card-title">Basic Information</h2></div>
+                <div class="card-body">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="label" for="name">Company Name *</label>
+                            <input type="text" id="name" name="name" class="input" value="AI Financial Services Ltd" placeholder="" required>
+                        </div>
+                        <div>
+                            <label class="label" for="legal_name">Legal Name</label>
+                            <input type="text" id="legal_name" name="legal_name" class="input" value="AI Financial Services Private Limited" placeholder="">
+                        </div>
+                        <div>
+                            <label class="label" for="email">Email</label>
+                            <input type="email" id="email" name="email" class="input" value="admin@aifms.com" placeholder="">
+                        </div>
+                        <div>
+                            <label class="label" for="phone">Phone</label>
+                            <input type="tel" id="phone" name="phone" class="input" value="+91-22-1234-5678" placeholder="">
+                        </div>
+                        <div>
+                            <label class="label" for="website">Website</label>
+                            <input type="url" id="website" name="website" class="input" value="" placeholder="https://example.com">
+                        </div>
+                        <div>
+                            <label class="label" for="city">City</label>
+                            <input type="text" id="city" name="city" class="input" value="Mumbai" placeholder="">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div>
+                            <label class="label" for="address">Address</label>
+                            <input type="text" id="address" name="address" class="input" value="123, Business Tower, Bandra Kurla Complex" placeholder="">
+                        </div>
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2 mt-4">
+                        <div>
+                            <label class="label" for="state">State</label>
+                            <input type="text" id="state" name="state" class="input" value="Maharashtra" placeholder="">
+                        </div>
+                        <div>
+                            <label class="label" for="pincode">Pincode</label>
+                            <input type="text" id="pincode" name="pincode" class="input" value="400051" placeholder="">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mt-4">
+                <div class="card-header"><h2 class="card-title">Financial Settings</h2></div>
+                <div class="card-body">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="label" for="currency">Currency</label>
+                            <select id="currency" name="currency" class="select"><option>INR</option><option>USD</option><option>EUR</option></select>
+                        </div>
+                        <div>
+                            <label class="label" for="fiscal_year_start">Fiscal Year Start</label>
+                            <select id="fiscal_year_start" name="fiscal_year_start" class="select"><option>April</option><option>January</option></select>
+                        </div>
+                        <div>
+                            <label class="label" for="gst_number">GST Number</label>
+                            <input type="text" id="gst_number" name="gst_number" class="input" value="" placeholder="">
+                        </div>
+                        <div>
+                            <label class="label" for="pan_number">PAN Number</label>
+                            <input type="text" id="pan_number" name="pan_number" class="input" value="" placeholder="">
+                        </div>
+                        <div>
+                            <label class="label" for="invoice_prefix">Invoice Prefix</label>
+                            <input type="text" id="invoice_prefix" name="invoice_prefix" class="input" value="" placeholder="INV">
+                        </div>
+                        <div>
+                            <label class="label" for="timezone">Timezone</label>
+                            <select id="timezone" name="timezone" class="select"><option>Asia/Kolkata</option><option>Asia/Dubai</option><option>UTC</option></select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+        </form>
+        <section class="card" x-show="tab === 'notifications'" x-cloak>
+            <div class="card-header"><div><h2 class="card-title">Notifications</h2><p class="card-desc">Choose which events trigger an email or push alert.</p></div></div>
+        </section>
+        <section class="card" x-show="tab === 'security'" x-cloak
+            x-data="{
+                current: '', next: '', again: '', error: '',
+                updatePassword() {
+                    if (!this.current || !this.next || !this.again) this.error = 'Fill in all fields.';
+                    else if (this.next.length < 8) this.error = 'New password needs at least 8 characters.';
+                    else if (this.next !== this.again) this.error = 'New passwords do not match.';
+                    else {
+                        this.current = this.next = this.again = this.error = '';
+                        this.$store.toasts.push({ title: 'Password updated', text: 'Your password was changed.', type: 'success' });
+                    }
+                }
+            }">
+            <div class="card-header"><div><h2 class="card-title">Change Password</h2><p class="card-desc">Use a strong password of at least 8 characters</p></div></div>
+            <div class="card-body">
+                <form class="space-y-4" novalidate @submit.prevent="updatePassword()">
+                    <div>
+                        <label class="label" for="current-pass">Current Password <span class="text-red-500">*</span></label>
+                        <input id="current-pass" type="password" class="input" autocomplete="current-password" x-model="current">
+                    </div>
+                    <div>
+                        <label class="label" for="new-pass">New Password <span class="text-red-500">*</span></label>
+                        <input id="new-pass" type="password" class="input" autocomplete="new-password" placeholder="At least 8 characters" x-model="next">
+                    </div>
+                    <div>
+                        <label class="label" for="confirm-pass">Confirm New Password <span class="text-red-500">*</span></label>
+                        <input id="confirm-pass" type="password" class="input" autocomplete="new-password" x-model="again">
+                    </div>
+                    <p class="hint hint-error" x-show="error" x-text="error" x-cloak></p>
+                    <button type="submit" class="btn btn-primary w-full">Update Password</button>
+                </form>
+            </div>
+        </section>
+        <div class="space-y-4 mt-4" x-show="tab === 'security'" x-cloak
+            x-data="{
+                enabled: false,
+                sessions: [
+                    { id: 1, device: 'Chrome on Windows', info: 'Mumbai, IN · Active now', current: true },
+                    { id: 2, device: 'Safari on iPhone', info: 'Delhi, IN · 2 hours ago', current: false }
+                ],
+                logs: [
+                    { id: 1, title: 'Successful login', info: 'Chrome · Mumbai, IN', time: 'Just now', ok: true },
+                    { id: 2, title: 'Successful login', info: 'Safari · Delhi, IN', time: '2h ago', ok: true },
+                    { id: 3, title: 'Failed login attempt', info: 'Unknown device', time: '1d ago', ok: false }
+                ]
+            }">
+
+            <!-- Two-Factor Authentication -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title"><i class="icon-shield"></i> Two-Factor Authentication</h2>
+                        <p class="card-desc">Add an extra layer of security to your account</p>
+                    </div>
+                </div>
+                <div class="card-body flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="ibox" :class="enabled ? 'ibox-success' : 'ibox-warning'"><i :class="enabled ? 'icon-circle-check' : 'icon-circle-alert'"></i></span>
+                        <div>
+                            <div class="font-medium" x-text="enabled ? '2FA is enabled' : '2FA is not enabled'"></div>
+                            <div class="text-sm text-muted">Protect your account with an authenticator app</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" @click="enabled = !enabled" x-text="enabled ? 'Disable 2FA' : 'Enable 2FA'"></button>
+                </div>
+            </section>
+
+            <!-- Active Sessions -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title"><i class="icon-monitor"></i> Active Sessions</h2>
+                        <p class="card-desc">Devices currently logged into your account</p>
+                    </div>
+                </div>
+                <div class="card-body space-y-4">
+                    <template x-for="s in sessions" :key="s.id">
+                        <div class="flex items-center justify-between gap-3 rounded-lg border border-line p-4">
+                            <div class="flex items-center gap-3">
+                                <i class="icon-monitor text-muted"></i>
+                                <div>
+                                    <span class="font-medium" x-text="s.device"></span>
+                                    <span class="badge badge-success" x-show="s.current">Current</span>
+                                    <div class="text-sm text-muted" x-text="s.info"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-ghost btn-sm text-danger" x-show="!s.current" @click="sessions = sessions.filter(x => x.id !== s.id)">Revoke</button>
+                        </div>
+                    </template>
+                    <button type="button" class="btn btn-secondary w-full" @click="sessions = sessions.filter(x => x.current)">Revoke All Other Sessions</button>
+                </div>
+            </section>
+
+            <!-- Login Activity -->
+            <section class="card">
+                <div class="card-header">
+                    <div><h2 class="card-title"><i class="icon-clock"></i> Login Activity</h2></div>
+                </div>
+                <div class="card-body space-y-4">
+                    <template x-for="l in logs" :key="l.id">
+                        <div class="flex items-center justify-between gap-3 border-b border-line pb-4">
+                            <div class="flex items-center gap-3">
+                                <i :class="l.ok ? 'icon-circle-check text-success' : 'icon-circle-alert text-danger'"></i>
+                                <div>
+                                    <div class="font-medium" :class="!l.ok && 'text-danger'" x-text="l.title"></div>
+                                    <div class="text-sm text-muted" x-text="l.info"></div>
+                                </div>
+                            </div>
+                            <span class="text-sm text-muted" x-text="l.time"></span>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+        </section>
+        <div class="space-y-4" x-show="tab === 'billing'" x-cloak>
+
+            <!-- Current Plan -->
+            <section class="card">
+                <div class="card-header">
+                    <div><h2 class="card-title"><i class="icon-credit-card"></i> Current Plan</h2></div>
+                </div>
+                <div class="card-body">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-semibold">Enterprise</span>
+                            <span class="badge badge-success">Active</span>
+                        </div>
+                        <i class="icon-circle-check text-2xl text-success"></i>
+                    </div>
+                    <p class="mt-1 text-sm text-muted">Full-featured self-hosted plan — no subscription fees</p>
+
+                    <div class="mt-4 grid gap-x-4 text-sm sm:grid-cols-2">
+                        <div class="flex justify-between gap-3 border-b border-line py-2.5"><span class="text-muted">Users</span><span class="font-medium">Unlimited</span></div>
+                        <div class="flex justify-between gap-3 border-b border-line py-2.5"><span class="text-muted">Companies</span><span class="font-medium">Unlimited</span></div>
+                        <div class="flex justify-between gap-3 border-b border-line py-2.5"><span class="text-muted">Storage</span><span class="font-medium">Disk-based</span></div>
+                        <div class="flex justify-between gap-3 border-b border-line py-2.5"><span class="text-muted">AI Features</span><span class="font-medium">OpenAI API key required</span></div>
+                        <div class="flex justify-between gap-3 border-b border-line py-2.5"><span class="text-muted">Support</span><span class="font-medium">Community / GitHub</span></div>
+                        <div class="flex justify-between gap-3 border-b border-line py-2.5"><span class="text-muted">Updates</span><span class="font-medium">Self-managed</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Usage Statistics -->
+            <section class="card">
+                <div class="card-header">
+                    <div><h2 class="card-title">Usage Statistics</h2><p class="card-desc">Based on current database records</p></div>
+                </div>
+                <div class="card-body">
+                    <table class="w-full text-sm">
+                        <tbody>
+                            <tr><td class="py-2.5 text-muted">Employees</td><td class="py-2.5 text-end font-medium tnum">—</td></tr>
+                            <tr class="border-t border-line"><td class="py-2.5 text-muted">Invoices</td><td class="py-2.5 text-end font-medium tnum">—</td></tr>
+                            <tr class="border-t border-line"><td class="py-2.5 text-muted">Journal Entries</td><td class="py-2.5 text-end font-medium tnum">—</td></tr>
+                            <tr class="border-t border-line"><td class="py-2.5 text-muted">File Storage</td><td class="py-2.5 text-end font-medium tnum">Disk</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Self-hosted note -->
+            <div class="alert alert-info">
+                <i class="icon-circle-check"></i>
+                <div>
+                    <p class="font-medium">Self-Hosted — No Billing Required</p>
+                    <p class="text-sm text-muted">Munim AI is open-source and self-hosted. There are no subscription fees. The only paid component is the optional OpenAI API key for AI features.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+      {% endblock %}

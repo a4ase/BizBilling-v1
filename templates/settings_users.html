@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div x-data="usersPage()">
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <span aria-current="page">Users &amp; Roles</span>
+            </nav>
+            <h1 class="kv-page-title">Users &amp; Roles</h1>
+            <p class="kv-page-desc">Manage system login accounts and their roles. Employee HR profiles are managed in Payroll → Employees.</p>
+        </div>
+        <button type="button" class="btn btn-primary" @click="openModal()">
+            <i class="icon-user-plus"></i> Add User
+        </button>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <div class="input-group w-full sm:w-72">
+                <i class="icon-search input-icon"></i>
+                <input type="search" class="input input-sm" placeholder="Search by name or email…" aria-label="Search users" x-model="query">
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Linked Employee</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="u in filtered" :key="u.email">
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <span class="avatar" x-text="initials(u.name)"></span>
+                                    <div class="min-w-0">
+                                        <div class="font-medium" x-text="u.name"></div>
+                                        <div class="text-xs text-muted" x-text="u.email"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-info" x-text="u.role"></span></td>
+                            <td class="text-muted" x-text="u.employee || '—'"></td>
+                            <td><span class="badge badge-dot" :class="u.status === 'Active' ? 'badge-success' : 'badge-warning'" x-text="u.status"></span></td>
+                            <td class="text-muted whitespace-nowrap" x-text="u.lastLogin"></td>
+                            <td>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm" title="Edit" @click="openModal(u)"><i class="icon-pencil"></i></button>
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm text-danger" title="Delete" @click="deleteUser(u)"><i class="icon-trash-2"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                    <tr x-show="!filtered.length" x-cloak>
+                        <td colspan="6">
+                            <div class="empty">
+                                <i class="icon-user-search text-3xl"></i>
+                                <p class="mt-2 font-medium text-fg">No users found</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Add / Edit User Modal -->
+    <div class="modal" x-show="open" x-cloak @keydown.escape.window="open = false">
+        <div class="modal-backdrop" x-show="open" x-transition.opacity @click="open = false"></div>
+        <form class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="user-title"
+            x-show="open" x-transition x-trap.noscroll="open" novalidate @submit.prevent="save()">
+
+            <div class="modal-header">
+                <h2 class="modal-title" id="user-title" x-text="editing ? 'Edit User — ' + editing.name : 'Add New User'"></h2>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close" @click="open = false"><i class="icon-x"></i></button>
+            </div>
+
+            <div class="modal-body space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="label" for="user-name">Full Name <span class="text-red-500">*</span></label>
+                        <input id="user-name" type="text" class="input w-full" placeholder="John Doe" x-model="f.name">
+                    </div>
+                    <div>
+                        <label class="label" for="user-email">Email <span class="text-red-500">*</span></label>
+                        <input id="user-email" type="email" class="input w-full" placeholder="john@company.com" x-model="f.email">
+                    </div>
+                    <div>
+                        <label class="label" for="user-designation">Designation</label>
+                        <input id="user-designation" type="text" class="input w-full" placeholder="e.g. Accountant" x-model="f.designation">
+                    </div>
+                    <div>
+                        <label class="label" for="user-phone">Phone</label>
+                        <input id="user-phone" type="tel" class="input w-full" placeholder="+91 9876543210" x-model="f.phone">
+                    </div>
+                    <div>
+                        <label class="label" for="user-role">Role</label>
+                        <select id="user-role" class="select w-full" x-model="f.role">
+                            <template x-for="r in roles" :key="r">
+                                <option :value="r" x-text="r" :selected="r === f.role"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label" for="user-password" x-text="editing ? 'New Password (Optional)' : 'Password *'"></label>
+                        <input id="user-password" type="password" class="input w-full" placeholder="Min 8 characters" autocomplete="new-password" x-model="f.password">
+                    </div>
+                    <div class="col-span-2 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="userActive" x-model="f.active">
+                        <label class="form-check-label" for="userActive">Active (can log in)</label>
+                    </div>
+                </div>
+                <p class="hint hint-error" x-show="err" x-cloak>Enter a name, a valid unused email and a password of at least 8 characters.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @click="open = false">Cancel</button>
+                <button type="submit" class="btn btn-primary" x-text="editing ? 'Save Changes' : 'Create User'"></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function usersPage() {
+    const row = (name, email, role, lastLogin = 'Never') =>
+        ({ name, email, role, designation: '', phone: '', employee: '', status: 'Active', lastLogin });
+
+    return {
+        query: '', open: false, err: false, editing: null, f: {},
+        roles: ['employee', 'read only analyst', 'finance manager', 'accountant', 'auditor', 'hr manager', 'super admin', 'company owner'],
+        rows: [
+            row('Meera Pillai', 'employee@aifms.com', 'employee'),
+            row('Arjun Patel', 'analyst@aifms.com', 'read only analyst'),
+            row('Priya Sharma', 'finance@aifms.com', 'finance manager'),
+            row('Rahul Gupta', 'accountant@aifms.com', 'accountant'),
+            row('Anita Singh', 'auditor@aifms.com', 'auditor'),
+            row('Vikram Nair', 'hr@aifms.com', 'hr manager'),
+            row('Super Admin', 'super@aifms.com', 'super admin', '7 hours ago'),
+            row('John Smith', 'owner@aifms.com', 'company owner')
+        ],
+        get filtered() {
+            const q = this.query.trim().toLowerCase();
+            return this.rows.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+        },
+        initials(n) { return n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); },
+
+        openModal(u = null) {
+            this.editing = u;
+            this.f = {
+                name: u?.name || '', email: u?.email || '',
+                designation: u?.designation || '', phone: u?.phone || '',
+                role: u?.role || 'employee', password: '',
+                active: u ? u.status === 'Active' : true
+            };
+            this.err = false;
+            this.open = true;
+        },
+
+        save() {
+            const { password, active, ...data } = this.f;
+            data.name = data.name.trim();
+            data.email = data.email.trim().toLowerCase();
+            data.status = active ? 'Active' : 'Inactive';
+
+            const emailUsed = this.rows.some(u => u !== this.editing && u.email === data.email);
+            const badPassword = (!this.editing || password) && password.length < 8;
+            if (!data.name || !/^\S+@\S+\.\S+$/.test(data.email) || emailUsed || badPassword) {
+                this.err = true;
+                return;
+            }
+
+            if (this.editing) Object.assign(this.editing, data);
+            else this.rows.unshift({ ...row(), ...data });
+
+            this.$store.toasts.push({ title: this.editing ? 'User updated' : 'User added', text: data.name, type: 'success' });
+            this.open = false;
+        },
+
+        deleteUser(u) {
+            if (confirm('Delete ' + u.name + '?')) this.rows = this.rows.filter(x => x !== u);
+        }
+    };
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Proforma Invoices</span>
+        </nav>
+        <h1 class="kv-page-title">Proforma Invoices</h1>
+        <p class="kv-page-desc">Draft invoices before confirmation</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+<a href="{% url 'create_sales_invoice' %}?type=proforma" class="btn btn-primary">
+    <i class="icon-plus"></i> New Proforma
+</a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Proforma Invoices</h2>
+            <p class="card-desc">3 proforma invoices</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Proforma #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/1/')+'?type=proforma'" class="cursor-pointer">
+                        <td class="font-medium">PI-2026-00001</td>
+                        <td class="text-muted">ABC Technologies</td>
+                        <td>24/12/2026</td>
+                        <td class="text-end tnum">₹25,000.00</td>
+                        <td class="text-end"><span class="badge badge-dot badge-warning">Draft</span></td>
+                    </tr>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/2/')+'?type=proforma'" class="cursor-pointer">
+                        <td class="font-medium">PI-2026-00002</td>
+                        <td class="text-muted">Global Traders</td>
+                        <td>27/12/2026</td>
+                        <td class="text-end tnum">₹18,500.00</td>
+                        <td class="text-end"><span class="badge badge-dot badge-info">Sent</span></td>
+                    </tr>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/3/')+'?type=proforma'" class="cursor-pointer">
+                        <td class="font-medium">PI-2026-00003</td>
+                        <td class="text-muted">Bright Solutions</td>
+                        <td>30/12/2026</td>
+                        <td class="text-end tnum">₹32,000.00</td>
+                        <td class="text-end"><span class="badge badge-dot badge-success">Accepted</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

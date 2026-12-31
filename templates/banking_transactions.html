@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Banking</span>
+            <span aria-current="page">Transactions</span>
+        </nav>
+        <h1 class="kv-page-title">Bank Transactions</h1>
+        <p class="kv-page-desc">15 transactions</p>
+    </div>
+</div>
+
+<section class="card mt-4">
+    <div class="card-body">
+<div class="flex flex-wrap items-center gap-3 mb-4">
+    <select class="select w-64">
+        <option>All Accounts</option>
+        <option>HDFC Bank</option>
+        <option>SBI</option>
+        <option>Axis Bank</option>
+        <option>Cash</option>
+    </select>
+
+    <select class="select w-40">
+        <option>All Types</option>
+        <option>Income</option>
+        <option>Expense</option>
+    </select>
+
+    <input type="date" class="input w-40">
+    <input type="date" class="input w-40">
+
+    <button type="button" class="btn btn-primary">Apply</button>
+</div>
+
+<div class="table-wrap">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Account</th>
+                <th>Reference</th>
+                <th class="text-end">Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="whitespace-nowrap">29/12/2026</td>
+                <td class="font-medium">Interest income - FD</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">INT/2024015</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹15,000.00</td>
+                <td><span class="badge badge-warning">Pending</span></td>
+            </tr>
+            <tr>
+                <td>28/12/2026</td>
+                <td class="font-medium">Bank charges - November</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">CHG/2024014</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹5,000.00</td>
+                <td><span class="badge badge-warning">Pending</span></td>
+            </tr>
+            <tr>
+                <td>26/12/2026</td>
+                <td class="font-medium">INV-2024-00008 payment - TCS Phase 1</td>
+                <td>SBI</td>
+                <td class="text-muted font-mono">RTGS/2024013/TCS</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹2,12,400.00</td>
+                <td><span class="badge badge-warning">Pending</span></td>
+            </tr>
+            <tr>
+                <td>23/12/2026</td>
+                <td class="font-medium">Salary disbursement - November 2024</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">NEFT/2024012/PAYROLL</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹3,50,000.00</td>
+                <td><span class="badge badge-warning">Pending</span></td>
+            </tr>
+            <tr>
+                <td>20/12/2026</td>
+                <td class="font-medium">INV-2024-00007 payment - Reliance Q2</td>
+                <td>Axis Bank</td>
+                <td class="text-muted font-mono">IMPS/2024011/REL</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹85,000.00</td>
+                <td><span class="badge badge-warning">Pending</span></td>
+            </tr>
+            <tr>
+                <td>15/12/2026</td>
+                <td class="font-medium">Office rent - November 2024</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">NEFT/2024010/RENT</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹28,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>12/12/2026</td>
+                <td class="font-medium">Google Ads payment</td>
+                <td>Axis Bank</td>
+                <td class="text-muted font-mono">NEFT/2024009/GADS</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹45,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>08/12/2026</td>
+                <td class="font-medium">HDFC Bank - Project advance</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">RTGS/2024008/HDFC</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹12,00,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>05/12/2026</td>
+                <td class="font-medium">AWS invoice payment</td>
+                <td>SBI</td>
+                <td class="text-muted font-mono">NEFT/2024007/AWS</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹41,300.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>02/12/2026</td>
+                <td class="font-medium">Salary disbursement - October 2024</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">NEFT/2024006/PAYROLL</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹3,50,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>30/11/2026</td>
+                <td class="font-medium">INV-2024-00003 partial - Infosys</td>
+                <td>Axis Bank</td>
+                <td class="text-muted font-mono">NEFT/2024005/INF</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹48,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>22/11/2026</td>
+                <td class="font-medium">Microsoft India - Bill payment</td>
+                <td>SBI</td>
+                <td class="text-muted font-mono">NEFT/2024004/MS</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹59,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>17/11/2026</td>
+                <td class="font-medium">INV-2024-00002 payment - TCS</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">RTGS/2024003/TCS</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹2,95,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>10/11/2026</td>
+                <td class="font-medium">Advance salary payment - October</td>
+                <td>HDFC Bank</td>
+                <td class="text-muted font-mono">NEFT/2024002/SAL</td>
+                <td class="text-end font-semibold text-danger whitespace-nowrap"><i class="icon-arrow-up-right"></i> ₹50,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+            <tr>
+                <td>02/11/2026</td>
+                <td class="font-medium">INV-2024-00001 payment - Reliance Industries</td>
+                <td>Axis Bank</td>
+                <td class="text-muted font-mono">RTGS/2024001/REL</td>
+                <td class="text-end font-semibold text-success whitespace-nowrap"><i class="icon-arrow-down-right"></i> ₹1,77,000.00</td>
+                <td><span class="badge badge-success">Reconciled</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+    </div>
+</section>
+
+{% endblock %}

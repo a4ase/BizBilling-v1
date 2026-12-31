@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+        
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{%  url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Journal Entries</span>
+        </nav>
+        <h1 class="kv-page-title">Journal Entries</h1>
+        <p class="kv-page-desc">Double-entry bookkeeping records</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">  <button type="button" class="btn btn-secondary"><i class="icon-download"></i>Export</button>
+    <a href="{% url 'create_journal' %}" class="btn btn-primary"><i class="icon-plus"></i>Create Journal Entry</a>
+    </div>
+</div>
+<section class="card">
+    <div class="card-header flex flex-wrap gap-2">
+        <div class="input-group flex-1">
+            <i class="icon-search input-icon"></i>
+            <input type="search" class="input input-sm"
+                   placeholder="Search accounts..."
+                   aria-label="Search accounts">
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm">Search</button>
+    </div>
+
+<div class="table-wrap">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Journal #</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Narration</th>
+                <th class="text-end">Debit</th>
+                <th class="text-end">Credit</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr onclick="window.location.href='{% url 'journal_detail' 5 %}'" class="cursor-pointer">
+                <td class="font-medium tnum">JNL-2024-00005</td>
+                <td class="tnum">19/12/2026</td>
+                <td>adjustment</td>
+                <td>Depreciation entry - October 2024</td>
+                <td class="text-end tnum">₹45,750.00</td>
+                <td class="text-end tnum">₹45,750.00</td>
+                <td><span class="badge badge-danger">Voided</span></td>
+            </tr>
+            <tr onclick="window.location.href='{% url 'journal_detail' 4 %}'" class="cursor-pointer">
+                <td class="font-medium tnum">JNL-2024-00004</td>
+                <td class="tnum">01/12/2026</td>
+                <td>general</td>
+                <td>Monthly payroll October 2024</td>
+                <td class="text-end tnum">₹6,17,000.00</td>
+                <td class="text-end tnum">₹6,17,000.00</td>
+                <td><span class="badge badge-success">Posted</span></td>
+            </tr>
+            <tr onclick="window.location.href='{% url 'journal_detail' 3 %}'" class="cursor-pointer">
+                <td class="font-medium tnum">JNL-2024-00003</td>
+                <td class="tnum">21/11/2026</td>
+                <td>payment</td>
+                <td>Payment to Microsoft India for software licenses</td>
+                <td class="text-end tnum">₹59,000.00</td>
+                <td class="text-end tnum">₹59,000.00</td>
+                <td><span class="badge badge-success">Posted</span></td>
+            </tr>
+            <tr onclick="window.location.href='{% url 'journal_detail' 2 %}'" class="cursor-pointer">
+                <td class="font-medium tnum">JNL-2024-00002</td>
+                <td class="tnum">14/11/2026</td>
+                <td>sales</td>
+                <td>Sales invoice - TCS AI ERP Integration INV-2024-00002</td>
+                <td class="text-end tnum">₹3,44,150.00</td>
+                <td class="text-end tnum">₹3,44,150.00</td>
+                <td><span class="badge badge-success">Posted</span></td>
+            </tr>
+            <tr onclick="window.location.href='{% url 'journal_detail' 1 %}'" class="cursor-pointer">
+                <td class="font-medium tnum">JNL-2024-00001</td>
+                <td class="tnum">30/10/2026</td>
+                <td>receipt</td>
+                <td>Payment received from Reliance Industries for INV-2024-00001</td>
+                <td class="text-end tnum">₹1,77,000.00</td>
+                <td class="text-end tnum">₹1,77,000.00</td>
+                <td><span class="badge badge-success">Posted</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</section>
+
+{% endblock %}

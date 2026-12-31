@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Audit Log</span>
+        </nav>
+        <h1 class="kv-page-title">Audit Log</h1>
+        <p class="kv-page-desc">Track all significant actions performed in the system</p>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Module</th>
+                        <th>Description</th>
+                        <th>IP Address</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-medium">Super Admin</td>
+                        <td><span class="badge badge-dot badge-success">Create</span></td>
+                        <td>Users</td>
+                        <td class="text-muted">Added new user Meera Pillai</td>
+                        <td class="tnum">192.168.1.10</td>
+                        <td class="tnum">31/12/2026 16:45</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium">Priya Sharma</td>
+                        <td><span class="badge badge-dot badge-info">Update</span></td>
+                        <td>Invoices</td>
+                        <td class="text-muted">Updated invoice PI-2026-00002</td>
+                        <td class="tnum">192.168.1.14</td>
+                        <td class="tnum">31/12/2026 15:20</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium">Rahul Gupta</td>
+                        <td><span class="badge badge-dot badge-success">Create</span></td>
+                        <td>Accounts</td>
+                        <td class="text-muted">Created proforma PI-2026-00003</td>
+                        <td class="tnum">192.168.1.18</td>
+                        <td class="tnum">30/12/2026 11:05</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium">Vikram Nair</td>
+                        <td><span class="badge badge-dot badge-warning">Delete</span></td>
+                        <td>HR</td>
+                        <td class="text-muted">Removed an employee record</td>
+                        <td class="tnum">192.168.1.22</td>
+                        <td class="tnum">29/12/2026 17:40</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium">Anita Singh</td>
+                        <td><span class="badge badge-dot badge-info">Login</span></td>
+                        <td>Auth</td>
+                        <td class="text-muted">Logged in to the system</td>
+                        <td class="tnum">192.168.1.25</td>
+                        <td class="tnum">29/12/2026 09:12</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'vendors' %}">Vendors</a>
+            <span aria-current="page">Edit Vendor</span>
+        </nav>
+        <h1 class="kv-page-title">Edit Vendor</h1>
+        <p class="kv-page-desc">Update vendor information and account details.</p>
+    </div>
+</div>
+
+<div class="max-w-3xl">
+    <form class="space-y-4" @submit.prevent="$store.toasts.push({ title: 'Vendor updated', text: 'Vendor details saved successfully.', type: 'success' })">
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Vendor Details</h2>
+                    <p class="card-desc">Update vendor contact and financial information.</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="grid gap-4 sm:grid-cols-6">
+                    <div class="sm:col-span-6">
+                        <label class="label">Vendor Name *</label>
+                        <input type="text" class="input" value="Microsoft India" required>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">Email</label>
+                        <input type="email" class="input" value="billing@microsoft.in">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">Phone</label>
+                        <input type="tel" class="input" value="1800-102-1100">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">GST Number</label>
+                        <input type="text" class="input" value="29AABCM6519Q1ZJ">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">PAN Number</label>
+                        <input type="text" class="input" placeholder="Enter PAN number">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">City</label>
+                        <input type="text" class="input" value="Hyderabad">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">State</label>
+                        <input type="text" class="input" value="Telangana">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">Payment Terms (days)</label>
+                        <input type="number" min="0" class="input" value="30">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="label">Credit Limit (₹)</label>
+                        <input type="number" min="0" step="0.01" class="input" placeholder="Enter credit limit">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="flex justify-end gap-2">
+            <a href="{% url 'vendor_details' vendor_id %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="icon-save"></i> Save Changes
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

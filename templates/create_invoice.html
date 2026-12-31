@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'sales_invoices' %}">Sales Invoices</a>
+            <span aria-current="page">Create Invoice</span>
+        </nav>
+        <h1 class="kv-page-title">Create Sales Invoice</h1>
+        <p class="text-sm text-muted">Create a new sales invoice for your customer.</p>
+    </div>
+</div>
+<form novalidate x-data="invoiceBuilder()" @submit.prevent="send()">
+    <div class="grid gap-4">
+
+        <!-- Invoice Type -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Invoice Type</h2>
+            </div>
+            <div class="card-body grid gap-4">
+                <template x-for="g in ['Domestic', 'Overseas / Export']" :key="g">
+                    <div>
+                        <h3 class="text-sm font-semibold text-muted mb-2" x-text="g"></h3>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <template x-for="t in invoiceTypes.filter(x => x.group === g)" :key="t.id">
+                                <label class="cursor-pointer rounded-card border p-4"
+                                       :class="invoiceType === t.id ? 'border-primary bg-primary-soft' : 'border-line'">
+                                    <input type="radio" class="sr-only" name="invoice_type" :value="t.id" x-model="invoiceType">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-semibold text-sm" x-text="t.name"></span>
+                                        <i class="icon-circle-check text-primary" x-show="invoiceType === t.id"></i>
+                                    </div>
+                                    <p class="text-xs text-muted mt-1" x-text="t.desc"></p>
+                                    <span class="text-xs text-muted mt-2 inline-block" x-show="t.noGst">No GST</span>
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <!-- Customer Details -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Customer Details</h2>
+            </div>
+            <div class="card-body grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="i-client">Customer <span class="text-danger">*</span></label>
+                    <select id="i-client" class="select" x-model="clientId" @change="errors.client = ''">
+                        <option value="">Select customer…</option>
+                        <template x-for="c in clients" :key="c.id">
+                            <option :value="c.id" x-text="c.name"></option>
+                        </template>
+                    </select>
+                    <p class="hint hint-error" x-show="errors.client" x-text="errors.client"></p>
+                </div>
+                <div>
+                    <label class="label" for="i-currency">Currency</label>
+                    <select id="i-currency" class="select" x-model="currency">
+                        <option value="INR">INR — Indian Rupee</option>
+                        <option value="USD">USD — US Dollar</option>
+                        <option value="EUR">EUR — Euro</option>
+                        <option value="GBP">GBP — British Pound</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2 rounded-lg border border-line bg-surface-2 p-3 text-sm" x-show="client" x-cloak>
+                    <div class="font-medium" x-text="client?.name"></div>
+                    <div class="text-muted" x-text="client?.email"></div>
+                    <div class="text-muted" x-text="client?.gstin"></div>
+                </div>
+                <div>
+                    <label class="label" for="i-date">Invoice Date <span class="text-danger">*</span></label>
+                    <input id="i-date" type="date" class="input" x-model="issued">
+                </div>
+                <div>
+                    <label class="label" for="i-due">Due Date</label>
+                    <input id="i-due" type="date" class="input" x-model="due">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="label" for="i-place">Place of Supply</label>
+                    <input id="i-place" type="text" class="input" x-model="placeOfSupply" placeholder="e.g. Maharashtra, Karnataka…">
+                </div>
+            </div>
+        </section>
+
+        <!-- Line Items -->
+<section class="card">
+    <div class="card-header flex-wrap gap-2">
+        <h2 class="card-title">Line Items</h2>
+        <button type="button" class="btn btn-primary btn-sm" @click="addItem()">
+            <i class="icon-plus"></i> Add Line
+        </button>
+    </div>
+    <div class="table-wrap relative">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item / Service</th>
+                    <th>HSN/SAC</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Disc%</th>
+                    <th>Tax Rate</th>
+                    <th class="text-end">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="(l,i) in items" :key="l.id">
+                    <tr>
+                        <td>
+                            <input class="input input-sm" placeholder="Item name" x-model="l.desc">
+                            <input class="input input-sm mt-1" placeholder="Description (optional)" x-model="l.description">
+                        </td>
+                        <td><input class="input input-sm" placeholder="HSN/SAC" x-model="l.hsn"></td>
+                        <td><input type="number" min="1" class="input input-sm w-16" x-model.number="l.qty"></td>
+                        <td><input type="number" min="0" class="input input-sm w-24" x-model.number="l.rate"></td>
+                        <td><input type="number" min="0" max="100" class="input input-sm w-16" x-model.number="l.discount"></td>
+                        <td>
+                            <select class="select input-sm w-20" x-model.number="l.taxRate" :disabled="isNoGst">
+                                <option value="0">0%</option>
+                                <option value="5">5%</option>
+                                <option value="12">12%</option>
+                                <option value="18">18%</option>
+                                <option value="28">28%</option>
+                            </select>
+                        </td>
+                        <td class="text-end font-medium whitespace-nowrap" x-text="money(lineTotal(l))"></td>
+                        <td>
+                            <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Remove line" :disabled="items.length===1" @click="items.splice(i,1)">
+                                <i class="icon-trash-2"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+            <tfoot>
+                <tr class="bg-surface-2">
+                    <td colspan="6" class="px-5 py-2.5 text-end text-muted">Subtotal</td>
+                    <td class="px-5 py-2.5 text-end tnum" x-text="money(items.reduce((s,l)=>s+l.qty*l.rate*(1-(l.discount||0)/100),0))"></td>
+                    <td></td>
+                </tr>
+                <tr class="bg-surface-2">
+                    <td colspan="6" class="px-5 py-2.5 text-end text-muted">GST</td>
+                    <td class="px-5 py-2.5 text-end tnum" x-text="money(gst)"></td>
+                    <td></td>
+                </tr>
+                <tr class="bg-surface-2 border-t border-line">
+                    <td colspan="6" class="px-5 py-3 text-end font-semibold">Grand Total</td>
+                    <td class="px-5 py-3 text-end text-base font-semibold tnum" x-text="money(total)"></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+        <!-- Notes & Terms -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Notes & Terms</h2>
+            </div>
+            <div class="card-body grid gap-4">
+                <div>
+                    <label class="label" for="i-notes">Customer Notes</label>
+                    <textarea id="i-notes" class="textarea" rows="3" x-model="notes" placeholder="Thank you for your business…"></textarea>
+                </div>
+                <div>
+                    <label class="label" for="i-terms">Terms & Conditions</label>
+                    <textarea id="i-terms" class="textarea" rows="3" x-model="terms" placeholder="Payment terms, delivery terms…"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-2">
+            <a href="{% url 'sales_invoices' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="icon-plus"></i> <span x-text="'Create ' + invoiceTypes.find(t => t.id === invoiceType)?.name">Create Invoice</span>
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+function invoiceBuilder() {
+    return {
+        clients: [
+            {id:1,name:'Microsoft India',email:'billing@microsoft.in',gstin:''},
+            {id:2,name:'Google Cloud India',email:'invoices@google.com',gstin:''},
+            {id:3,name:'Amazon Web Services',email:'aws-billing@amazon.com',gstin:''}
+        ],
+        invoiceTypes: [
+            {id:'tax_invoice',group:'Domestic',name:'Tax Invoice',desc:'Standard GST tax invoice for domestic sales'},
+            {id:'sales_invoice',group:'Domestic',name:'Sales Invoice',desc:'General sales invoice (non-GST or mixed)'},
+            {id:'proforma',group:'Domestic',name:'Proforma Invoice',desc:'Pre-invoice / quotation — no payment due'},
+            {id:'bill_supply',group:'Domestic',name:'Bill of Supply',desc:'For exempt goods or composition dealers',noGst:true},
+            {id:'purchase_bill',group:'Domestic',name:'Purchase Bill',desc:'Bill for goods/services received'},
+            {id:'credit_note',group:'Domestic',name:'Credit Note',desc:'Reduce tax liability on a sales invoice'},
+            {id:'debit_note',group:'Domestic',name:'Debit Note',desc:'Increase tax liability on a purchase bill'},
+            {id:'recurring',group:'Domestic',name:'Recurring Invoice',desc:'Invoice generated automatically on a schedule'},
+            {id:'export_tax',group:'Overseas / Export',name:'Export Tax Invoice',desc:'Zero-rated GST invoice for overseas customers',noGst:true},
+            {id:'export_proforma',group:'Overseas / Export',name:'Export Proforma',desc:'Proforma for overseas / international customers',noGst:true}
+        ],
+        invoiceType: "{{ invoice_mode|default:'tax_invoice' }}",
+        clientId:'',
+        currency:'INR',
+        issued:'2026-12-29',
+        due:'',
+        placeOfSupply:'',
+        notes:'',
+        terms:'',
+        errors:{client:''},
+        items: [
+            {id:1,desc:'',description:'',hsn:'',qty:1,rate:0,discount:0,taxRate:0},
+            {id:2,desc:'',description:'',hsn:'',qty:1,rate:0,discount:0,taxRate:0}
+        ],
+        get client() {
+            return this.clients.find(c=>c.id==this.clientId);
+        },
+        get isNoGst() {
+            return !!this.invoiceTypes.find(t=>t.id===this.invoiceType)?.noGst;
+        },
+        get subtotal() {
+            return this.items.reduce((s,l)=>s+(Number(l.qty)||0)*(Number(l.rate)||0),0);
+        },
+        get gst() {
+            return this.isNoGst ? 0 : this.items.reduce((s,l)=>s+this.lineTax(l),0);
+        },
+        get total() {
+            return this.subtotal-this.items.reduce((s,l)=>s+(l.qty*l.rate*(l.discount||0)/100),0)+this.gst;
+        },
+        lineTax(l) {
+            let base=l.qty*l.rate*(1-(l.discount||0)/100);
+            return this.isNoGst ? 0 : base*(l.taxRate||0)/100;
+        },
+        lineTotal(l) {
+            let base=l.qty*l.rate*(1-(l.discount||0)/100);
+            return base+this.lineTax(l);
+        },
+        money(v) {
+            return new Intl.NumberFormat('en-IN',{style:'currency',currency:this.currency}).format(v||0);
+        },
+        addItem() {
+            this.items.push({id:Date.now(),desc:'',description:'',hsn:'',qty:1,rate:0,discount:0,taxRate:18});
+        },
+        send() {
+            if (!this.clientId) {
+                this.errors.client = 'Please select a customer.';
+                this.$store.toasts.push({ title: 'Customer missing', text: 'Please select a customer.', type: 'danger' });
+                return;
+            }
+            if (!this.items.some(l => l.desc.trim())) {
+                this.$store.toasts.push({ title: 'No items', text: 'Please add at least one item.', type: 'warning' });
+                return;
+            }
+            this.$store.toasts.push({ title: 'Form validated', text: 'Backend save API needs to be connected.', type: 'info' });
+        }
+    };
+}
+</script>
+{% endblock %}

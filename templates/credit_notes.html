@@ -1,0 +1,70 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Accounts</span>
+            <span aria-current="page">Credit Notes</span>
+        </nav>
+        <h1 class="kv-page-title">Credit Notes</h1>
+        <p class="kv-page-desc">Manage customer credit notes and refunds</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+<a href="{% url 'create_sales_invoice' %}?type=credit_note" class="btn btn-primary">
+    <i class="icon-plus"></i> New Credit Note
+</a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Credit Notes</h2>
+            <p class="card-desc">3 credit notes</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>CN #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/1/')+'?type=credit_note'" class="cursor-pointer">
+                        <td class="font-medium">CN-2026-00001</td>
+                        <td class="text-muted">ABC Technologies</td>
+                        <td>25/12/2026</td>
+                        <td class="text-end tnum">₹5,000.00</td>
+                        <td class="text-end"><span class="badge badge-dot badge-success">Issued</span></td>
+                    </tr>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/2/')+'?type=credit_note'" class="cursor-pointer">
+                        <td class="font-medium">CN-2026-00002</td>
+                        <td class="text-muted">Global Traders</td>
+                        <td>27/12/2026</td>
+                        <td class="text-end tnum">₹2,500.00</td>
+                        <td class="text-end"><span class="badge badge-dot badge-warning">Draft</span></td>
+                    </tr>
+                    <tr onclick="window.location.href=`{% url 'invoice_detail' 0 %}`.replace('/0/', '/3/')+'?type=credit_note'" class="cursor-pointer">
+                        <td class="font-medium">CN-2026-00003</td>
+                        <td class="text-muted">Bright Solutions</td>
+                        <td>30/12/2026</td>
+                        <td class="text-end tnum">₹1,800.00</td>
+                        <td class="text-end"><span class="badge badge-dot badge-info">Applied</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

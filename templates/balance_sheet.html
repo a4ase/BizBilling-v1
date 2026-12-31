@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'reports' %}">Reports</a>
+            <span aria-current="page">Balance Sheet</span>
+        </nav>
+        <h1 class="kv-page-title">Balance Sheet</h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="badge badge-danger">Unbalanced</span>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">
+            <i class="icon-printer"></i> Print
+        </button>
+    </div>
+</div>
+
+<form method="get" class="card card-body">
+    <div class="flex flex-wrap items-end gap-4">
+        <div>
+            <label class="label" for="as_of">As of Date</label>
+            <input type="date" id="as_of" name="as_of" class="input" value="2026-12-31">
+        </div>
+        <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+</form>
+
+<div class="grid gap-4 mt-4 md:grid-cols-2">
+        <section class="card">
+            <div class="card-header flex items-center justify-between">
+                <h2 class="card-title">Assets</h2>
+                <span class="font-mono font-semibold tnum">₹2,85,150.00</span>
+            </div>
+            <div class="table-wrap">
+                <table class="w-full text-sm">
+                    <tbody>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1001</td>
+                        <td class="py-2.5 pe-3">Cash in Hand</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1002</td>
+                        <td class="py-2.5 pe-3">Bank - HDFC Current</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹1,18,000.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1003</td>
+                        <td class="py-2.5 pe-3">Bank - SBI Savings</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1100</td>
+                        <td class="py-2.5 pe-3">Accounts Receivable</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹1,67,150.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1400</td>
+                        <td class="py-2.5 pe-3">Input GST CGST</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1401</td>
+                        <td class="py-2.5 pe-3">Input GST SGST</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1402</td>
+                        <td class="py-2.5 pe-3">Input GST IGST</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1500</td>
+                        <td class="py-2.5 pe-3">Office Equipment</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1501</td>
+                        <td class="py-2.5 pe-3">Computers &amp; Servers</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">1600</td>
+                        <td class="py-2.5 pe-3">Accumulated Depreciation</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    <div>
+        <section class="card">
+            <div class="card-header flex items-center justify-between">
+                <h2 class="card-title">Liabilities</h2>
+                <span class="font-mono font-semibold tnum">₹-6,21,400.00</span>
+            </div>
+            <div class="table-wrap">
+                <table class="w-full text-sm">
+                    <tbody>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2001</td>
+                        <td class="py-2.5 pe-3">Accounts Payable</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹59,000.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2100</td>
+                        <td class="py-2.5 pe-3">GST Payable CGST</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹31,700.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2101</td>
+                        <td class="py-2.5 pe-3">GST Payable SGST</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹31,700.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2102</td>
+                        <td class="py-2.5 pe-3">GST Payable IGST</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2200</td>
+                        <td class="py-2.5 pe-3">TDS Payable</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2300</td>
+                        <td class="py-2.5 pe-3">Salaries Payable</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹5,48,630.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2400</td>
+                        <td class="py-2.5 pe-3">PF Payable</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹68,370.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">2500</td>
+                        <td class="py-2.5 pe-3">Bank Loan</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="card mt-4">
+            <div class="card-header flex items-center justify-between">
+                <h2 class="card-title">Equity</h2>
+                <span class="font-mono font-semibold tnum">₹0.00</span>
+            </div>
+            <div class="table-wrap">
+                <table class="w-full text-sm">
+                    <tbody>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">3001</td>
+                        <td class="py-2.5 pe-3">Share Capital</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    <tr class="border-t border-line">
+                        <td class="py-2.5 px-5 w-28 font-mono text-xs text-muted">3002</td>
+                        <td class="py-2.5 pe-3">Retained Earnings</td>
+                        <td class="py-2.5 px-5 text-end font-mono tnum">₹0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <div class="card card-body mt-4">
+            <div class="flex items-center justify-between">
+                <h2 class="card-title">Total Liabilities &amp; Equity</h2>
+                <span class="font-mono font-semibold tnum">₹-6,21,400.00</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

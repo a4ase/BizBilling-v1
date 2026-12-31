@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div class="flex items-center gap-3">
+        <a href="{% url 'account_detail' account_id %}" class="btn btn-ghost btn-icon">
+            <i class="icon-arrow-left"></i>
+        </a>
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <a href="{% url 'accounts' %}">Accounts</a>
+                <span aria-current="page">Edit Account</span>
+            </nav>
+            <h1 class="kv-page-title">Edit Account</h1>
+            <p class="kv-page-desc tnum">1001 · Cash in Hand</p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-2xl">
+    <section class="card">
+        <form @submit.prevent="$store.toasts.push({ title: 'Account updated', text: 'Account details saved successfully.', type: 'success' })">
+            <div class="card-body space-y-4">
+                <h2 class="card-title">Account Details</h2>
+
+                <div>
+                    <label class="label" for="acc-name">Account Name *</label>
+                    <input id="acc-name" type="text" class="input" value="Cash in Hand" required>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label" for="acc-code">Account Code</label>
+                        <input id="acc-code" type="text" class="input tnum" value="1001" disabled>
+                    </div>
+                    <div>
+                        <label class="label" for="acc-type">Type</label>
+                        <input id="acc-type" type="text" class="input" value="Asset" disabled>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="acc-group">Account Group *</label>
+                    <select id="acc-group" class="select" required>
+                        <option selected>Current Assets</option>
+                        <option>Fixed Assets</option>
+                        <option>Current Liabilities</option>
+                        <option>Long-term Liabilities</option>
+                        <option>Equity</option>
+                        <option>Revenue</option>
+                        <option>Cost of Revenue</option>
+                        <option>Operating Expenses</option>
+                        <option>Finance Costs</option>
+                        <option>Tax Expenses</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label" for="acc-description">Description</label>
+                    <textarea id="acc-description" class="input" rows="3"></textarea>
+                </div>
+
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" class="checkbox" checked>
+                    Active account
+                </label>
+            </div>
+        </form>
+    </section>
+
+    <div class="flex justify-end gap-2 mt-4">
+        <a href="{% url 'account_detail' account_id %}" class="btn btn-secondary">Cancel</a>
+        <button type="button" class="btn btn-primary"
+                onclick="this.closest('.max-w-2xl').querySelector('form').requestSubmit()">
+            <i class="icon-save"></i> Save Changes
+        </button>
+    </div>
+</div>
+
+{% endblock %}
