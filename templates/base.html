@@ -41,7 +41,7 @@
             <nav class="kv-nav">
                 <div class="kv-nav-title">Overview</div>
                 <ul class="space-y-0.5">
-                    <li x-data="{ open: true }">
+                    <!-- <li x-data="{ open: true }">
                         <button type="button" class="kv-nav-link is-current" @click="open = !open"
                             :aria-expanded="open.toString()">
                             <i class="icon-layout-dashboard"></i>
@@ -56,15 +56,113 @@
                             <li><a href="dashboard-projects.html" class="kv-nav-link">Projects</a></li>
                             <li><a href="dashboard-finance.html" class="kv-nav-link">Finance</a></li>
                         </ul>
-                    </li>
+                    </li> -->
+
                     <li>
+                        <a href="index.html" class="kv-nav-link">
+                            <i class="icon-layout-dashboard"></i>
+                            <span class="kv-nav-label">dashboard</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="app-chat.html" class="kv-nav-link">
+                            <i class="icon-message-circle"></i>
+                            <span class="kv-nav-label">Invoicing</span>
+                        </a>
+                    </li>
+
+
+                    <li x-data="{ open: false }">
+                        <button type="button" class="kv-nav-link" @click="open = !open"
+                            :aria-expanded="open.toString()">
+                            <i class="icon-credit-card"></i>
+                            <span class="kv-nav-label">Expenses</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
+                            <li><a href="{% url 'expenses' %}" class="kv-nav-link"><i class="icon-wallet"></i><span
+                                        class="kv-nav-label">All Expenses</span></a></li>
+                            <li><a href="{% url 'employee_claims' %}" class="kv-nav-link"><i
+                                        class="icon-users"></i><span class="kv-nav-label">Employee Claims</span></a>
+                            </li>
+                            <li><a href="{% url 'approval_queue' %}" class="kv-nav-link"><i
+                                        class="icon-shield"></i><span class="kv-nav-label">Approval Queue</span></a>
+                            </li>
+                            <li><a href="{% url 'expense_policies' %}" class="kv-nav-link"><i
+                                        class="icon-file-text"></i><span class="kv-nav-label">Expense
+                                        Policies</span></a></li>
+                        </ul>
+                    </li>
+
+
+                    <li x-data="{ open: false }">
+                        <button type="button" class="kv-nav-link" @click="open = !open"
+                            :aria-expanded="open.toString()">
+                            <i class="icon-calculator"></i>
+                            <span class="kv-nav-label">Tax</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
+                            <li><a href="{% url 'gst' %}" class="kv-nav-link"><i class="icon-calculator"></i><span
+                                        class="kv-nav-label">GST</span></a></li>
+                            <li><a href="{% url 'tds' %}" class="kv-nav-link"><i class="icon-calculator"></i><span
+                                        class="kv-nav-label">TDS</span></a></li>
+                            <li><a href="{% url 'tax_reports' %}" class="kv-nav-link"><i
+                                        class="icon-chart-column"></i><span class="kv-nav-label">Tax Reports</span></a>
+                            </li>
+                            <li><a href="{% url 'tax_settings' %}" class="kv-nav-link"><i
+                                        class="icon-settings"></i><span class="kv-nav-label">Tax Settings</span></a>
+                            </li>
+                        </ul>
+                    </li>
+
+
+                    <li x-data="{ open: false }">
+                        <button type="button" class="kv-nav-link" @click="open = !open"
+                            :aria-expanded="open.toString()">
+                            <i class="icon-chart-pie"></i>
+                            <span class="kv-nav-label">Budget</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
+                            <li><a href="{% url 'budgets' %}" class="kv-nav-link"><i class="icon-chart-pie"></i><span
+                                        class="kv-nav-label">Budgets</span></a></li>
+                            <li><a href="{% url 'forecasting' %}" class="kv-nav-link"><i
+                                        class="icon-trending-up"></i><span class="kv-nav-label">Forecasting</span></a>
+                            </li>
+                            <li><a href="{% url 'variance_analysis' %}" class="kv-nav-link"><i
+                                        class="icon-chart-column"></i><span class="kv-nav-label">Variance
+                                        Analysis</span></a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'approvals' %}" class="kv-nav-link">
+                            <i class="icon-shield"></i>
+                            <span class="kv-nav-label">Approvals</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'companies' %}" class="kv-nav-link">
+                            <i class="icon-building-2"></i>
+                            <span class="kv-nav-label">Companies</span>
+                        </a>
+                    </li>
+
+
+
+
+                    <!-- <li>
                         <a href="widgets.html" class="kv-nav-link">
                             <i class="icon-blocks"></i>
                             <span class="kv-nav-label">Widgets</span>
                         </a>
-                    </li>
+                    </li> -->
                 </ul>
-                <div class="kv-nav-title">Apps</div>
+
+                <!-- <div class="kv-nav-title">Apps</div>
                 <ul class="space-y-0.5">
                     <li>
                         <a href="app-chat.html" class="kv-nav-link">
@@ -101,49 +199,46 @@
                             <i class="icon-folder-open"></i>
                             <span class="kv-nav-label">File Manager</span>
                         </a>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-shopping-bag"></i>
-                            <span class="kv-nav-label">eCommerce</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="products.html" class="kv-nav-link">Products</a></li>
-                            <li><a href="product-detail.html" class="kv-nav-link">Product Detail</a></li>
-                            <li><a href="product-add.html" class="kv-nav-link">Add Product</a></li>
-                            <li><a href="orders.html" class="kv-nav-link">Orders</a></li>
-                            <li><a href="order-detail.html" class="kv-nav-link">Order Detail</a></li>
-                            <li><a href="customers.html" class="kv-nav-link">Customers</a></li>
-                        </ul>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-receipt-text"></i>
-                            <span class="kv-nav-label">Invoices</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="invoices.html" class="kv-nav-link">Invoice List</a></li>
-                            <li><a href="invoice-detail.html" class="kv-nav-link">Invoice Detail</a></li>
-                            <li><a href="invoice-create.html" class="kv-nav-link">Create Invoice</a></li>
-                        </ul>
-                    </li>
-                    <li x-data="{ open: false }">
-                        <button type="button" class="kv-nav-link" @click="open = !open"
-                            :aria-expanded="open.toString()">
-                            <i class="icon-users"></i>
-                            <span class="kv-nav-label">Users</span>
-                            <i class="icon-chevron-right kv-nav-caret"></i>
-                        </button>
-                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
-                            <li><a href="users.html" class="kv-nav-link">User List</a></li>
-                            <li><a href="user-profile.html" class="kv-nav-link">User Profile</a></li>
-                            <li><a href="roles.html" class="kv-nav-link">Roles &amp; Permissions</a></li>
-                        </ul>
-                    </li>
+                    </li> -->
+                <li x-data="{ open: false }">
+                    <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                        <i class="icon-shopping-bag"></i>
+                        <span class="kv-nav-label">eCommerce</span>
+                        <i class="icon-chevron-right kv-nav-caret"></i>
+                    </button>
+                    <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
+                        <li><a href="products.html" class="kv-nav-link">Products</a></li>
+                        <li><a href="product-detail.html" class="kv-nav-link">Product Detail</a></li>
+                        <li><a href="product-add.html" class="kv-nav-link">Add Product</a></li>
+                        <li><a href="orders.html" class="kv-nav-link">Orders</a></li>
+                        <li><a href="order-detail.html" class="kv-nav-link">Order Detail</a></li>
+                        <li><a href="customers.html" class="kv-nav-link">Customers</a></li>
+                    </ul>
+                </li>
+                <li x-data="{ open: false }">
+                    <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                        <i class="icon-receipt-text"></i>
+                        <span class="kv-nav-label">Invoices</span>
+                        <i class="icon-chevron-right kv-nav-caret"></i>
+                    </button>
+                    <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
+                        <li><a href="invoices.html" class="kv-nav-link">Invoice List</a></li>
+                        <li><a href="invoice-detail.html" class="kv-nav-link">Invoice Detail</a></li>
+                        <li><a href="invoice-create.html" class="kv-nav-link">Create Invoice</a></li>
+                    </ul>
+                </li>
+                <li x-data="{ open: false }">
+                    <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                        <i class="icon-users"></i>
+                        <span class="kv-nav-label">Users</span>
+                        <i class="icon-chevron-right kv-nav-caret"></i>
+                    </button>
+                    <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse="" x-cloak="">
+                        <li><a href="users.html" class="kv-nav-link">User List</a></li>
+                        <li><a href="user-profile.html" class="kv-nav-link">User Profile</a></li>
+                        <li><a href="roles.html" class="kv-nav-link">Roles &amp; Permissions</a></li>
+                    </ul>
+                </li>
                 </ul>
                 <div class="kv-nav-title">Pages</div>
                 <ul class="space-y-0.5">
@@ -416,7 +511,7 @@
             </header>
 
 
-              {% block content %} {% endblock %}
+            {% block content %} {% endblock %}
 
 
             <footer class="kv-footer">
@@ -579,10 +674,10 @@
             </div>
         </template>
     </div>
- 
 
 
-    <script src="{% static 'js/apexcharts.min.js' %}"></script> 
+
+    <script src="{% static 'js/apexcharts.min.js' %}"></script>
     <script src="{% static 'js/app.js' %}"></script>
     <script defer="" src="{% static 'js/collapse.min.js' %}"></script>
     <script defer="" src="{% static 'js/focus.min.js' %}"></script>

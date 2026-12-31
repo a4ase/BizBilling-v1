@@ -1,0 +1,114 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main class="kv-content">
+
+    <!-- Page Header -->
+    <div class="kv-page-head">
+        <div>
+            <h1 class="kv-page-title">Expense Approvals</h1>
+            <p class="kv-page-desc">
+                Review and approve pending expense claims
+            </p>
+        </div>
+
+        <span class="badge badge-warning">3 pending</span>
+    </div>
+
+    <!-- Approval Queue Table -->
+    <div class="card">
+        <div class="table-wrap">
+
+            <table class="table table-hover w-full">
+
+                <thead>
+                    <tr>
+                        <th>Expense #</th>
+                        <th>Title</th>
+                        <th>Submitted By</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- Expense 1 -->
+                    <tr>
+                        <td>EXP-2024-00010</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>28/12/2026</td>
+                        <td>₹33,040.00</td>
+                        <td>
+                            <button type="button" class="btn border-success text-success btn-sm">
+                                <i class="icon-circle-check"></i>
+                                Approve
+                            </button>
+
+                            <button type="button" class="btn border-danger text-danger btn-sm">
+                                <i class="icon-circle-x"></i>
+                                Reject
+                            </button>
+
+                            <a href="#" class="btn btn-link btn-sm">View</a>
+                        </td>
+                    </tr>
+
+                    <!-- Expense 2 -->
+                    <tr>
+                        <td>EXP-2024-00006</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>20/12/2026</td>
+                        <td>₹4,130.00</td>
+                        <td>
+                            <button type="button" class="btn border-success text-success btn-sm">
+                                <i class="icon-circle-check"></i>
+                                Approve
+                            </button>
+
+                            <button type="button" class="btn border-danger text-danger btn-sm">
+                                <i class="icon-circle-x"></i>
+                                Reject
+                            </button>
+
+                            <a href="#" class="btn btn-link btn-sm">View</a>
+                        </td>
+                    </tr>
+
+                    <!-- Expense 3 -->
+                    <tr>
+                        <td>EXP-2024-00004</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>10/12/2026</td>
+                        <td>₹3,052.00</td>
+                        <td>
+                            <button type="button" class="btn border-success text-success btn-sm">
+                                <i class="icon-circle-check"></i>
+                                Approve
+                            </button>
+
+                            <button type="button" class="btn border-danger text-danger btn-sm">
+                                <i class="icon-circle-x"></i>
+                                Reject
+                            </button>
+
+                            <a href="#" class="btn btn-link btn-sm">View</a>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</main>
+
+{% endblock %}

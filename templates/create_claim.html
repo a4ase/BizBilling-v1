@@ -1,0 +1,156 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main class="kv-content">
+
+    <!-- Page Header -->
+    <div class="kv-page-head">
+        <div class="flex items-center gap-3">
+
+            <a href="{% url 'employee_claims' %}" class="btn btn-ghost btn-icon">
+                <i class="icon-arrow-left"></i>
+            </a>
+
+            <div>
+                <h1 class="kv-page-title">New Expense</h1>
+                <p class="kv-page-desc">Submit a business expense</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Expense Details Card -->
+    <div class="card">
+
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Expense Details</h3>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" id="claim-form">
+                {% csrf_token %}
+
+                <!-- Title -->
+                <div class="mb-5">
+                    <label class="label" for="claim-title">Title *</label>
+                    <input
+                        id="claim-title"
+                        type="text"
+                        name="title"
+                        class="input"
+                        placeholder="e.g. Hotel stay - Mumbai trip"
+                        required
+                    >
+                </div>
+
+                <!-- Category and Date -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+
+                    <div>
+                        <label class="label" for="claim-category">Category</label>
+                        <select
+                            id="claim-category"
+                            name="category"
+                            class="input"
+                        >
+                            <option value="">Select category...</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Accommodation">Accommodation</option>
+                            <option value="Meals & Dining">Meals & Dining</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Software">Software</option>
+                            <option value="Training">Training</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Miscellaneous">Miscellaneous</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="label" for="claim-date">Date *</label>
+                        <input
+                            id="claim-date"
+                            type="date"
+                            name="date"
+                            class="input"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <!-- Amount and Currency -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+
+                    <div>
+                        <label class="label" for="claim-amount">Amount *</label>
+                        <input
+                            id="claim-amount"
+                            type="number"
+                            name="amount"
+                            class="input"
+                            placeholder="0.00"
+                            min="0"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label class="label" for="claim-currency">Currency</label>
+                        <select
+                            id="claim-currency"
+                            name="currency"
+                            class="input"
+                        >
+                            <option value="INR">INR</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="GBP">GBP</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="label" for="claim-description">Description</label>
+                    <textarea
+                        id="claim-description"
+                        name="description"
+                        class="input"
+                        rows="5"
+                        placeholder="Additional notes, justification..."
+                    ></textarea>
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer flex justify-end gap-2">
+
+            <a href="{% url 'employee_claims' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                form="claim-form"
+                class="btn btn-primary"
+            >
+                Add Expense
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

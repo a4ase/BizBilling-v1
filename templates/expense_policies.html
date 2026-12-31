@@ -1,0 +1,219 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<main class="kv-content">
+
+    <!-- Expense Policies page and modal state -->
+    <div x-data="{ open: false }">
+
+        <!-- Page Header -->
+        <div class="kv-page-head">
+
+            <div>
+                <h1 class="kv-page-title">Expense Policies</h1>
+                <p class="kv-page-desc">
+                    Rules and spending limits for expense reimbursement
+                </p>
+            </div>
+
+            <!-- Open New Policy Modal -->
+            <button type="button"
+                    class="btn btn-primary"
+                    @click="open = true">
+                <i class="icon-plus"></i>
+                New Policy
+            </button>
+
+        </div>
+
+        <!-- Expense Policies Empty State Card -->
+        <div class="card">
+
+            <div class="card-body">
+
+                <div class="empty">
+
+                    <i class="icon-shield-check"></i>
+
+                    <h3>No policies defined yet</h3>
+
+                    <p>
+                        Create your first expense policy to enforce spending limits
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            @click="open = true">
+                        <i class="icon-plus"></i>
+                        Create Policy
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- New Expense Policy Modal -->
+        <div class="modal" x-show="open" x-cloak
+             @keydown.escape.window="open = false">
+
+            <!-- Modal Backdrop -->
+            <div class="modal-backdrop"
+                 x-show="open"
+                 x-transition.opacity
+                 @click="open = false"></div>
+
+            <!-- Modal Panel -->
+            <div class="modal-panel modal-lg"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="new-policy-title"
+                 x-show="open"
+                 x-transition
+                 x-trap.noscroll="open">
+
+                <!-- Modal Header -->
+                <div class="modal-header">
+
+                    <h3 class="modal-title" id="new-policy-title">
+                        New Expense Policy
+                    </h3>
+
+                    <button type="button"
+                            class="btn btn-ghost btn-icon btn-sm"
+                            aria-label="Close"
+                            @click="open = false">
+                        <i class="icon-x"></i>
+                    </button>
+
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body">
+
+                    <!-- Policy Name -->
+                    <div class="mb-4">
+                        <label>
+                            Policy Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text"
+                               class="input w-full"
+                               placeholder="e.g. Travel Expenses">
+                    </div>
+
+                    <!-- Category and Max Amount -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+
+                        <div>
+                            <label>Category</label>
+
+                            <select class="select w-full">
+                                <option value="">All Categories</option>
+                                <option value="travel">Travel</option>
+                                <option value="accommodation">Accommodation</option>
+                                <option value="meals-dining">Meals &amp; Dining</option>
+                                <option value="office-supplies">Office Supplies</option>
+                                <option value="software">Software</option>
+                                <option value="training">Training</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="miscellaneous">Miscellaneous</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Max Amount (₹)</label>
+
+                            <input type="number"
+                                   class="input w-full"
+                                   placeholder="Leave blank for no limit"
+                                   min="0"
+                                   step="0.01">
+                        </div>
+
+                    </div>
+
+                    <!-- Approval Threshold and Applies To -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+
+                        <div>
+                            <label>Approval Threshold</label>
+
+                            <input type="number"
+                                   class="input w-full"
+                                   placeholder="e.g. ₹5,000"
+                                   min="0"
+                                   step="0.01">
+                        </div>
+
+                        <div>
+                            <label>Applies To</label>
+
+                            <select class="select w-full">
+                                <option value="all">All Employees</option>
+                                <option value="role">By Role</option>
+                                <option value="department">By Department</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Policy Settings -->
+                    <div class="mb-4">
+
+                        <div class="flex items-center justify-between mb-3">
+                            <label>Requires Receipt</label>
+                            <input type="checkbox">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-3">
+                            <label>Requires Approval</label>
+                            <input type="checkbox">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <label>Active</label>
+                            <input type="checkbox" checked>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @click="open = false">
+                        Cancel
+                    </button>
+
+                    <button type="button" class="btn btn-primary">
+                        Create Policy
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,269 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main class="kv-content">
+
+    <!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <h1 class="kv-page-title">GST Summary</h1>
+        <p class="kv-page-desc">
+            Overview of your GST transactions and tax liability.
+        </p>
+    </div>
+
+    <button type="button" class="btn btn-secondary" onclick="window.print()">
+        <i class="icon-printer"></i>
+        Print
+    </button>
+</div>
+
+    <!-- Date Filter -->
+    <div class="card card-body mb-4">
+        <div class="flex items-end gap-4">
+
+            <div style="width: 14rem;">
+                <label class="label">From</label>
+                <input type="date" class="input">
+            </div>
+
+            <div style="width: 14rem;">
+                <label class="label">To</label>
+                <input type="date" class="input">
+            </div>
+
+            <div>
+                <button type="button" class="btn btn-primary">
+                    Apply Filter
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- GST Summary Cards -->
+    <div class="grid gap-4 sm:grid-cols-3 mb-4">
+
+        <!-- Output GST -->
+        <div class="card card-body">
+            <div class="flex items-center gap-3">
+                <span class="ibox ibox-info">
+                    <i class="icon-trending-up"></i>
+                </span>
+                <span class="stat-label">Output GST</span>
+            </div>
+
+            <div class="stat-value mt-2 text-info">
+                ₹1,02,600.00
+            </div>
+
+            <div class="mt-1 text-xs text-muted">
+                3 sales invoices
+            </div>
+        </div>
+
+        <!-- Input GST -->
+        <div class="card card-body">
+            <div class="flex items-center gap-3">
+                <span class="ibox ibox-warning">
+                    <i class="icon-trending-down"></i>
+                </span>
+                <span class="stat-label">Input GST</span>
+            </div>
+
+            <div class="stat-value mt-2 text-primary">
+                ₹44,400.00
+            </div>
+
+            <div class="mt-1 text-xs text-muted">
+                3 purchase invoices
+            </div>
+        </div>
+
+        <!-- Net GST Payable -->
+        <div class="card card-body border border-danger">
+            <div class="flex items-center gap-3">
+                <span class="ibox ibox-danger">
+                    <i class="icon-trending-up"></i>
+                </span>
+                <span class="stat-label">Net GST Payable</span>
+            </div>
+
+            <div class="stat-value mt-2 text-danger">
+                ₹58,200.00
+            </div>
+
+            <div class="mt-1">
+                <span class="badge badge-danger">
+                    Tax Payable to Govt
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GST Reconciliation -->
+    <div class="card card-body mb-4">
+        <div class="flex items-center justify-between gap-4">
+
+            <div class="font-medium text-muted">
+                GST Reconciliation
+            </div>
+
+            <div class="flex items-center gap-4 tnum">
+
+                <span class="text-info font-semibold">
+                    Output: ₹1,02,600.00
+                </span>
+
+                <span class="text-muted">-</span>
+
+                <span class="text-primary font-semibold">
+                    Input: ₹44,400.00
+                </span>
+
+                <span class="text-muted">=</span>
+
+                <span class="text-danger font-semibold">
+                    Net: ₹58,200.00
+                </span>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Output GST — Sales Invoices -->
+<section class="card mb-4">
+
+    <div class="card-header flex items-center justify-between">
+        <div>
+            <h2 class="card-title">Output GST — Sales Invoices</h2>
+        </div>
+        <span class="font-semibold tnum">₹1,02,600.00</span>
+    </div>
+
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Party</th>
+                        <th class="text-end">Taxable</th>
+                        <th class="text-end">GST</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="font-medium text-primary">INV-2024-00004</td>
+                        <td>2026-12-10T00:00:00.000000Z</td>
+                        <td>—</td>
+                        <td class="text-end tnum">₹80,000.00</td>
+                        <td class="text-end tnum font-semibold">₹14,400.00</td>
+                        <td class="text-end tnum font-semibold">₹94,400.00</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium text-primary">INV-2024-00005</td>
+                        <td>2026-12-20T00:00:00.000000Z</td>
+                        <td>—</td>
+                        <td class="text-end tnum">₹3,95,000.00</td>
+                        <td class="text-end tnum font-semibold">₹71,100.00</td>
+                        <td class="text-end tnum font-semibold">₹4,66,100.00</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium text-primary">INV-2024-00006</td>
+                        <td>2026-12-25T00:00:00.000000Z</td>
+                        <td>—</td>
+                        <td class="text-end tnum">₹95,000.00</td>
+                        <td class="text-end tnum font-semibold">₹17,100.00</td>
+                        <td class="text-end tnum font-semibold">₹1,12,100.00</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="font-semibold">Total (3 invoices)</td>
+                        <td class="text-end tnum font-semibold">₹5,70,000.00</td>
+                        <td class="text-end tnum font-semibold">₹1,02,600.00</td>
+                        <td class="text-end tnum font-semibold">₹6,72,600.00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- Input GST — Purchase Invoices -->
+<section class="card mb-4">
+
+    <div class="card-header flex items-center justify-between">
+        <div>
+            <h2 class="card-title">Input GST — Purchase Invoices</h2>
+        </div>
+        <span class="font-semibold tnum">₹44,400.00</span>
+    </div>
+
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Party</th>
+                        <th class="text-end">Taxable</th>
+                        <th class="text-end">GST</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="font-medium text-primary">BILL-2024-00005</td>
+                        <td>2026-12-23T00:00:00.000000Z</td>
+                        <td>—</td>
+                        <td class="text-end tnum">₹1,90,000.00</td>
+                        <td class="text-end tnum font-semibold">₹22,800.00</td>
+                        <td class="text-end tnum font-semibold">₹2,12,800.00</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium text-primary">BILL-2024-00003</td>
+                        <td>2026-12-05T00:00:00.000000Z</td>
+                        <td>—</td>
+                        <td class="text-end tnum">₹35,000.00</td>
+                        <td class="text-end tnum font-semibold">₹6,300.00</td>
+                        <td class="text-end tnum font-semibold">₹41,300.00</td>
+                    </tr>
+                    <tr>
+                        <td class="font-medium text-primary">BILL-2024-00004</td>
+                        <td>2026-12-15T00:00:00.000000Z</td>
+                        <td>—</td>
+                        <td class="text-end tnum">₹85,000.00</td>
+                        <td class="text-end tnum font-semibold">₹15,300.00</td>
+                        <td class="text-end tnum font-semibold">₹1,00,300.00</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="font-semibold">Total (3 invoices)</td>
+                        <td class="text-end tnum font-semibold">₹3,10,000.00</td>
+                        <td class="text-end tnum font-semibold">₹44,400.00</td>
+                        <td class="text-end tnum font-semibold">₹3,54,400.00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</section>
+
+</main>
+
+{% endblock %}
