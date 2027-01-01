@@ -1,0 +1,248 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="space-y-4" x-data="{ modalOpen: false }">
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Budgets</span>
+        </nav>
+        <h1 class="kv-page-title">Budgets</h1>
+        <p class="kv-page-desc">Plan and track financial budgets</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-primary" @click="modalOpen = true">
+            <i class="icon-plus"></i> New Budget
+        </button>
+    </div>
+</div>
+
+    <!-- Budget Summary Cards -->
+    <div class="grid gap-4 md:grid-cols-3">
+
+        <div class="card card-body">
+            <p class="text-muted">Total Budgeted</p>
+            <h2 class="mt-2 text-2xl font-semibold">₹1,98,00,000.00</h2>
+        </div>
+
+        <div class="card card-body">
+            <p class="text-muted">Total Actual</p>
+            <h2 class="mt-2 text-2xl font-semibold text-success">₹1,12,20,000.00</h2>
+        </div>
+
+        <div class="card card-body">
+            <p class="text-muted">Budget Variance</p>
+            <h2 class="mt-2 text-2xl font-semibold text-success">+₹85,80,000.00</h2>
+        </div>
+
+    </div>
+
+
+<!-- Budget Cards -->
+<div class="grid gap-4 md:grid-cols-2">
+
+    <!-- FY 2024-25 Annual Operating Budget -->
+    <a href="{% url 'budget_detail' 1 %}" class="card card-body block">
+        <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold">FY 2024-25 Annual Operating Budget</h3>
+            <span class="badge badge-success">approved</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">FY 2024-25</p>
+
+        <div class="mt-3 flex items-center justify-between">
+            <span class="text-muted">Actual vs Budget</span>
+            <span class="font-semibold tnum">0.0%</span>
+        </div>
+        <div class="progress mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="FY 2024-25 Annual Operating Budget usage">
+            <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted tnum">
+            <span>Actual: ₹0.00</span>
+            <span>Budget: ₹1,20,00,000.00</span>
+        </div>
+    </a>
+
+    <!-- Q3 2024-25 Marketing Budget -->
+    <a href="{% url 'budget_detail' 2 %}" class="card card-body block">
+        <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold">Q3 2024-25 Marketing Budget</h3>
+            <span class="badge badge-success">approved</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">FY 2024-25</p>
+
+        <div class="mt-3 flex items-center justify-between">
+            <span class="text-muted">Actual vs Budget</span>
+            <span class="font-semibold tnum">0.0%</span>
+        </div>
+        <div class="progress mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Q3 2024-25 Marketing Budget usage">
+            <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted tnum">
+            <span>Actual: ₹0.00</span>
+            <span>Budget: ₹8,00,000.00</span>
+        </div>
+    </a>
+
+    <!-- Q3 2024-25 IT Infrastructure -->
+    <a href="{% url 'budget_detail' 3 %}" class="card card-body block">
+        <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold">Q3 2024-25 IT Infrastructure</h3>
+            <span class="badge badge-success">approved</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">FY 2024-25</p>
+
+        <div class="mt-3 flex items-center justify-between">
+            <span class="text-muted">Actual vs Budget</span>
+            <span class="font-semibold tnum">0.0%</span>
+        </div>
+        <div class="progress mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Q3 2024-25 IT Infrastructure usage">
+            <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted tnum">
+            <span>Actual: ₹0.00</span>
+            <span>Budget: ₹15,00,000.00</span>
+        </div>
+    </a>
+
+    <!-- Q4 2024-25 Sales Target Budget -->
+    <a href="{% url 'budget_detail' 4 %}" class="card card-body block">
+        <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold">Q4 2024-25 Sales Target Budget</h3>
+            <span class="badge badge-neutral">draft</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">FY 2024-25</p>
+
+        <div class="mt-3 flex items-center justify-between">
+            <span class="text-muted">Actual vs Budget</span>
+            <span class="font-semibold tnum">0.0%</span>
+        </div>
+        <div class="progress mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Q4 2024-25 Sales Target Budget usage">
+            <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted tnum">
+            <span>Actual: ₹0.00</span>
+            <span>Budget: ₹20,00,000.00</span>
+        </div>
+    </a>
+
+    <!-- Product Launch - AI Module -->
+    <a href="{% url 'budget_detail' 5 %}" class="card card-body block">
+        <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold">Product Launch - AI Module</h3>
+            <span class="badge badge-success">approved</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">FY 2024-25</p>
+
+        <div class="mt-3 flex items-center justify-between">
+            <span class="text-muted">Actual vs Budget</span>
+            <span class="font-semibold tnum">0.0%</span>
+        </div>
+        <div class="progress mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Product Launch - AI Module usage">
+            <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted tnum">
+            <span>Actual: ₹0.00</span>
+            <span>Budget: ₹35,00,000.00</span>
+        </div>
+    </a>
+
+</div>
+
+    <!-- New Budget Modal -->
+    <div class="modal" x-show="modalOpen" x-cloak
+        @keydown.escape.window="modalOpen = false">
+
+        <div class="modal-backdrop"
+            x-show="modalOpen"
+            x-transition.opacity
+            @click="modalOpen = false">
+        </div>
+
+        <div class="modal-panel modal-lg"
+            x-show="modalOpen"
+            x-transition
+            role="dialog"
+            aria-modal="true"
+            x-trap.noscroll="modalOpen">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h3 class="modal-title">Create New Budget</h3>
+
+                    <button type="button" class="btn btn-ghost btn-icon"
+                        @click="modalOpen = false">
+                        <i class="icon-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Fields -->
+            <div class="modal-body">
+
+                <div class="mb-4">
+                    <label class="label">Budget Name *</label>
+                    <input type="text" class="input"
+                        placeholder="e.g. FY 2024-25 Operating Budget">
+                </div>
+
+                <div class="mb-4">
+                    <label class="label">Fiscal Year</label>
+                    <select class="input">
+                        <option value="">Select fiscal year...</option>
+                        <option>FY 2024-25</option>
+                        <option>FY 2025-26</option>
+                        <option>FY 2026-27</option>
+                    </select>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2 mb-4">
+                    <div>
+                        <label class="label">Start Date *</label>
+                        <input type="date" class="input">
+                    </div>
+
+                    <div>
+                        <label class="label">End Date *</label>
+                        <input type="date" class="input">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="label">Period Type</label>
+                    <select class="input">
+                        <option>Annual</option>
+                        <option>Quarterly</option>
+                        <option>Monthly</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label">Description</label>
+                    <textarea class="input" rows="3"></textarea>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer flex justify-end gap-2">
+                <button type="button" class="btn btn-secondary"
+                    @click="modalOpen = false">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-primary"
+                    @click="modalOpen = false">
+                    Create Budget
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -75,7 +75,7 @@
 
 <h2 class="text-xs font-semibold uppercase tracking-wider text-muted mt-8 mb-3">Tax &amp; Compliance</h2>
 <div class="grid gap-4 sm:grid-cols-3">
-    <a href="#" class="card card-body block hover:border-primary">
+    <a href="{% url 'gst' %}" class="card card-body block hover:border-primary">
         <div class="flex items-start justify-between gap-3">
             <span class="ibox ibox-lg"><i class="icon-file-text"></i></span>
             <i class="icon-arrow-right text-muted"></i>
@@ -83,7 +83,7 @@
         <h3 class="mt-3 font-semibold">GST Report</h3>
         <p class="text-sm text-muted">GSTR-1 outward supplies</p>
     </a>
-    <a href="#" class="card card-body block hover:border-primary">
+    <a href="{% url 'tds' %}" class="card card-body block hover:border-primary">
         <div class="flex items-start justify-between gap-3">
             <span class="ibox ibox-lg ibox-success"><i class="icon-file-text"></i></span>
             <i class="icon-arrow-right text-muted"></i>
@@ -91,7 +91,7 @@
         <h3 class="mt-3 font-semibold">TDS Report</h3>
         <p class="text-sm text-muted">Tax deducted at source</p>
     </a>
-    <a href="#" class="card card-body block hover:border-primary">
+    <a href="{% url 'tax_reports' %}" class="card card-body block hover:border-primary">
         <div class="flex items-start justify-between gap-3">
             <span class="ibox ibox-lg ibox-danger"><i class="icon-file-text"></i></span>
             <i class="icon-arrow-right text-muted"></i>
@@ -103,15 +103,15 @@
 
 <h2 class="text-xs font-semibold uppercase tracking-wider text-muted mt-8 mb-3">Payroll &amp; Expenses</h2>
 <div class="grid gap-4 sm:grid-cols-3">
-    <a href="#" class="card card-body block hover:border-primary">
+    <!-- <a href="#" class="card card-body block hover:border-primary">
         <div class="flex items-start justify-between gap-3">
             <span class="ibox ibox-lg ibox-info"><i class="icon-users"></i></span>
             <i class="icon-arrow-right text-muted"></i>
         </div>
         <h3 class="mt-3 font-semibold">Payroll Summary</h3>
         <p class="text-sm text-muted">Salary and deduction summary</p>
-    </a>
-    <a href="#" class="card card-body block hover:border-primary">
+    </a> -->
+    <a href="{% url 'expenses' %}" class="card card-body block hover:border-primary">
         <div class="flex items-start justify-between gap-3">
             <span class="ibox ibox-lg"><i class="icon-chart-pie"></i></span>
             <i class="icon-arrow-right text-muted"></i>

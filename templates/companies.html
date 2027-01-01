@@ -1,0 +1,383 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div
+    x-data="{
+        showCompanyModal: false,
+        isEdit: false,
+
+        company: {},
+
+        resetCompany() {
+            this.company = {
+                name: '',
+                legal_name: '',
+                email: '',
+                phone: '',
+                industry: '',
+                company_type: 'Private Limited',
+                address: '',
+                city: '',
+                state: '',
+                country: 'India',
+                pin_code: '',
+                plan: 'Professional',
+                active: true,
+                gst_registered: true,
+                tds_applicable: true
+            };
+        },
+
+        openAddModal() {
+            this.isEdit = false;
+            this.resetCompany();
+            this.showCompanyModal = true;
+        },
+
+        openEditModal() {
+            this.isEdit = true;
+            this.company = {
+                name: 'AI Financial Services Ltd',
+                legal_name: 'AI Financial Services Private Limited',
+                email: 'admin@aifms.com',
+                phone: '+91-22-1234-5678',
+                industry: '',
+                company_type: 'Private Limited',
+                address: '',
+                city: 'Mumbai',
+                state: 'Maharashtra',
+                country: 'India',
+                pin_code: '',
+                plan: 'Enterprise',
+                active: true,
+                gst_registered: true,
+                tds_applicable: false
+            };
+            this.showCompanyModal = true;
+        }
+    }">
+
+<!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Companies</span>
+        </nav>
+        <h1 class="kv-page-title">Companies</h1>
+        <p class="kv-page-desc">Manage all registered companies</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-primary" @click="openAddModal()">
+            <i class="icon-plus"></i> Add Company
+        </button>
+    </div>
+</div>
+
+    <!-- Summary Cards -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <span class="ibox">
+                    <i class="icon-building-2"></i>
+                </span>
+                <div>
+                    <span class="stat-label">Total Companies</span>
+                    <div class="stat-value mt-1">1</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <span class="ibox">
+                    <i class="icon-circle-check"></i>
+                </span>
+                <div>
+                    <span class="stat-label">Active</span>
+                    <div class="stat-value mt-1">1</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <span class="ibox">
+                    <i class="icon-users"></i>
+                </span>
+                <div>
+                    <span class="stat-label">Total Users</span>
+                    <div class="stat-value mt-1">8</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <span class="ibox">
+                    <i class="icon-dollar-sign"></i>
+                </span>
+                <div>
+                    <span class="stat-label">Pro / Enterprise</span>
+                    <div class="stat-value mt-1">1</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Companies Table -->
+<section class="card mt-4">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Registered Companies</h2>
+            <p class="card-desc">Manage company details, subscription plans and account status.</p>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Contact</th>
+                        <th>Location</th>
+                        <th>Plan</th>
+                        <th>Users</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="w-px"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <span class="avatar avatar-sm avatar-a">AI</span>
+                                <div>
+                                    <div class="font-medium">AI Financial Services Ltd</div>
+                                    <div class="text-xs text-muted">AI Financial Services Private Limited</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="font-medium">admin@aifms.com</div>
+                            <div class="text-xs text-muted">+91-22-1234-5678</div>
+                        </td>
+
+                        <td>
+                            <div>Mumbai</div>
+                            <div class="text-xs text-muted">Maharashtra, India</div>
+                        </td>
+
+                        <td>
+                            <span class="badge badge-primary">Enterprise</span>
+                        </td>
+
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <i class="icon-users text-muted"></i>
+                                <span class="font-medium tnum">8</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="badge badge-dot badge-success">Active</span>
+                        </td>
+
+                        <td class="text-muted">30/12/2026</td>
+
+                        <td>
+                            <div class="flex justify-end gap-1">
+                                <button type="button"
+                                    class="btn btn-ghost btn-icon btn-sm"
+                                    title="Edit Company"
+                                    aria-label="Edit AI Financial Services Ltd"
+                                    @click="openEditModal()">
+                                    <i class="icon-pencil"></i>
+                                </button>
+
+                                <button type="button"
+                                    class="btn btn-ghost btn-icon btn-sm"
+                                    title="Delete Company"
+                                    aria-label="Delete AI Financial Services Ltd">
+                                    <i class="icon-trash-2"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+    <!-- Add / Edit Company Modal -->
+    <div x-show="showCompanyModal"
+        x-cloak
+        x-transition
+        class="modal">
+
+        <div class="modal-backdrop"
+            @click="showCompanyModal = false"></div>
+
+        <div class="modal-panel modal-lg"
+            @click.outside="showCompanyModal = false">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-title"
+                    x-text="isEdit ? 'Edit — AI Financial Services Ltd' : 'Add Company'">
+                </h2>
+
+                <button type="button"
+                    class="btn btn-ghost btn-icon"
+                    @click="showCompanyModal = false">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+
+                <div class="grid gap-4 md:grid-cols-2">
+
+                    <div>
+                        <label class="label">Company Name *</label>
+                        <input type="text" class="input"
+                            x-model="company.name">
+                    </div>
+
+                    <div>
+                        <label class="label">Legal Name</label>
+                        <input type="text" class="input"
+                            x-model="company.legal_name">
+                    </div>
+
+                    <div>
+                        <label class="label">Email</label>
+                        <input type="email" class="input"
+                            x-model="company.email">
+                    </div>
+
+                    <div>
+                        <label class="label">Phone</label>
+                        <input type="text" class="input"
+                            x-model="company.phone">
+                    </div>
+
+                    <div>
+                        <label class="label">Industry</label>
+                        <input type="text" class="input"
+                            x-model="company.industry">
+                    </div>
+
+                    <div>
+                        <label class="label">Company Type</label>
+                        <select class="input"
+                            x-model="company.company_type">
+                            <option>Private Limited</option>
+                            <option>Public Limited</option>
+                            <option>Partnership</option>
+                            <option>Proprietorship</option>
+                            <option>LLP</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="label">Address</label>
+                        <input type="text" class="input"
+                            x-model="company.address">
+                    </div>
+
+                    <div>
+                        <label class="label">City</label>
+                        <input type="text" class="input"
+                            x-model="company.city">
+                    </div>
+
+                    <div>
+                        <label class="label">State</label>
+                        <input type="text" class="input"
+                            x-model="company.state">
+                    </div>
+
+                    <div>
+                        <label class="label">Country</label>
+                        <input type="text" class="input"
+                            x-model="company.country">
+                    </div>
+
+                    <div>
+                        <label class="label">PIN Code</label>
+                        <input type="text" class="input"
+                            x-model="company.pin_code">
+                    </div>
+
+                    <div>
+                        <label class="label">Subscription Plan</label>
+                        <select class="input" x-model="company.plan">
+                            <option>Basic</option>
+                            <option>Professional</option>
+                            <option>Enterprise</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Company Settings -->
+                <div class="flex flex-wrap items-center gap-6 mt-4">
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox"
+                            x-model="company.active">
+                        Active
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox"
+                            x-model="company.gst_registered">
+                        GST Registered
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox"
+                            x-model="company.tds_applicable">
+                        TDS Applicable
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+
+                <button type="button"
+                    class="btn btn-secondary"
+                    @click="showCompanyModal = false">
+                    Cancel
+                </button>
+
+                <button type="button"
+                    class="btn btn-primary"
+                    x-text="isEdit ? 'Save Changes' : 'Create Company'"
+                    @click="showCompanyModal = false">
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+{% endblock %}
+
+

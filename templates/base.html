@@ -62,6 +62,7 @@
                                 <li><a href="{% url 'reconciliation' %}" class="kv-nav-link"{% if page == 'reconciliation' %} aria-current="page"{% endif %}><i class="icon-chart-bar"></i>Reconciliation</a></li>
                         </ul>
                     </li>
+                    
                     <li x-data="{ open: {% if page == 'sales_invoices' or page == 'purchase_invoices' or page == 'credit_notes' or page == 'proforma' or page == 'recurring_invoices' %}true{% else %}false{% endif %} }">
                         <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
                             <i class="icon-receipt"></i>
@@ -74,6 +75,19 @@
                                 <li><a href="{% url 'credit_notes' %}" class="kv-nav-link"{% if page == 'credit_notes' %} aria-current="page"{% endif %}><i class="icon-file-minus"></i>Credit Notes</a></li>
                                 <li><a href="{% url 'proforma' %}" class="kv-nav-link"{% if page == 'proforma' %} aria-current="page"{% endif %}><i class="icon-file-plus"></i>Proforma</a></li>
                                 <li><a href="{% url 'recurring_invoices' %}" class="kv-nav-link"{% if page == 'recurring_invoices' %} aria-current="page"{% endif %}><i class="icon-repeat"></i>Recurring</a></li>
+                        </ul>
+                    </li>
+                    <li x-data="{ open: {% if page == 'expenses' or page == 'employee_claims' or page == 'approval_queue' or page == 'expense_policies' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-wallet"></i>
+                            <span class="kv-nav-label">Expenses</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                            <li><a href="{% url 'expenses' %}" class="kv-nav-link"{% if page == 'expenses' %} aria-current="page"{% endif %}><i class="icon-receipt"></i>All Expenses</a></li>
+                            <li><a href="{% url 'employee_claims' %}" class="kv-nav-link"{% if page == 'employee_claims' %} aria-current="page"{% endif %}><i class="icon-users"></i>Employee Claims</a></li>
+                            <li><a href="{% url 'approval_queue' %}" class="kv-nav-link"{% if page == 'approval_queue' %} aria-current="page"{% endif %}><i class="icon-clipboard-check"></i>Approval Queue</a></li>
+                            <li><a href="{% url 'expense_policies' %}" class="kv-nav-link"{% if page == 'expense_policies' %} aria-current="page"{% endif %}><i class="icon-file-text"></i>Expense Policies</a></li>
                         </ul>
                     </li>
                     <li x-data="{ open: {% if page == 'bank_accounts' or page == 'banking_transactions' or page == 'banking_reconciliation' or page == 'banking_transfers' or page == 'bank_account_detail' or page == 'create_bank_account' %}true{% else %}false{% endif %} }">
@@ -89,6 +103,20 @@
                                 <li><a href="{% url 'banking_transfers' %}" class="kv-nav-link"{% if page == 'banking_transfers' %} aria-current="page"{% endif %}><i class="icon-repeat"></i>Fund Transfers</a></li>
                         </ul>
                     </li>
+                    <li x-data="{ open: {% if page == 'gst' or page == 'tds' or page == 'tax_reports' or page == 'tax_settings' %}true{% else %}false{% endif %} }">
+    <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+        <i class="icon-receipt"></i>
+        <span class="kv-nav-label">Tax</span>
+        <i class="icon-chevron-right kv-nav-caret"></i>
+    </button>
+    <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+        <li><a href="{% url 'gst' %}" class="kv-nav-link"{% if page == 'gst' %} aria-current="page"{% endif %}><i class="icon-file-text"></i>GST</a></li>
+        <li><a href="{% url 'tds' %}" class="kv-nav-link"{% if page == 'tds' %} aria-current="page"{% endif %}><i class="icon-receipt"></i>TDS</a></li>
+        <li><a href="{% url 'tax_reports' %}" class="kv-nav-link"{% if page == 'tax_reports' %} aria-current="page"{% endif %}><i class="icon-chart-bar"></i>Tax Reports</a></li>
+        <li><a href="{% url 'tax_settings' %}" class="kv-nav-link"{% if page == 'tax_settings' %} aria-current="page"{% endif %}><i class="icon-settings"></i>Tax Settings</a></li>
+    </ul>
+</li>
+
                     <li x-data="{ open: {% if page == 'vendors' or page == 'vendor_purchase_orders' or page == 'vendor_payments' %}true{% else %}false{% endif %} }">
                         <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
                             <i class="icon-store"></i>
@@ -112,6 +140,18 @@
                                 <li><a href="{% url 'customer_outstanding' %}" class="kv-nav-link"{% if page == 'customer_outstanding' %} aria-current="page"{% endif %}><i class="icon-wallet"></i>Outstanding</a></li>
                         </ul>
                     </li>
+                    <li x-data="{ open: {% if page == 'budgets' or page == 'forecasting' or page == 'variance_analysis' %}true{% else %}false{% endif %} }">
+                        <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
+                            <i class="icon-wallet"></i>
+                            <span class="kv-nav-label">Budget</span>
+                            <i class="icon-chevron-right kv-nav-caret"></i>
+                        </button>
+                        <ul class="kv-nav-sub space-y-0.5" x-show="open" x-collapse>
+                            <li><a href="{% url 'budgets' %}" class="kv-nav-link"{% if page == 'budgets' %} aria-current="page"{% endif %}><i class="icon-calculator"></i>Budgets</a></li>
+                            <li><a href="{% url 'forecasting' %}" class="kv-nav-link"{% if page == 'forecasting' %} aria-current="page"{% endif %}><i class="icon-trending-up"></i>Forecasting</a></li>
+                            <li><a href="{% url 'variance_analysis' %}" class="kv-nav-link"{% if page == 'variance_analysis' %} aria-current="page"{% endif %}><i class="icon-chart-bar"></i>Variance Analysis</a></li>
+                        </ul>
+                    </li>
                     <li x-data="{ open: {% if page == 'profit_loss_report' or page == 'balance_sheet' or page == 'cash_flow_report' or page == 'financial_reports' %}true{% else %}false{% endif %} }">
                         <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
                             <i class="icon-chart-no-axes-combined"></i>
@@ -132,6 +172,18 @@
                             <span class="kv-nav-badge">New</span>
                         </a>
                     </li>
+<li>
+    <a href="{% url 'approvals' %}" class="kv-nav-link"{% if page == 'approvals' %} aria-current="page"{% endif %}>
+        <i class="icon-clipboard-check"></i>
+        <span class="kv-nav-label">Approvals</span>
+    </a>
+</li>
+<li>
+    <a href="{% url 'companies' %}" class="kv-nav-link"{% if page == 'companies' %} aria-current="page"{% endif %}>
+        <i class="icon-building-2"></i>
+        <span class="kv-nav-label">Companies</span>
+    </a>
+</li>
                     <li x-data="{ open: {% if page == 'settings_page' or page == 'settings_users' or page == 'settings_permissions' or page == 'settings_notifications' or page == 'settings_audit' %}true{% else %}false{% endif %} }">
                         <button type="button" class="kv-nav-link" @click="open = !open" :aria-expanded="open.toString()">
                             <i class="icon-settings"></i>

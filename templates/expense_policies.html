@@ -1,0 +1,333 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div x-data="{
+    open: false,
+    editingIndex: null,
+    policies: [
+        {
+            id: 1,
+            title: 'Electricity bill',
+            category: 'Miscellaneous',
+            limit: 2000,
+            approvalAbove: 1000,
+            appliesTo: 'Role',
+            receipt: true,
+            requiresApproval: true,
+            active: true
+        }
+    ],
+    form: {
+        title: '',
+        category: '',
+        limit: '',
+        approvalAbove: '',
+        appliesTo: 'all',
+        receipt: false,
+        requiresApproval: false,
+        active: true
+    },
+    emptyForm() {
+        return {
+            title: '',
+            category: '',
+            limit: '',
+            approvalAbove: '',
+            appliesTo: 'all',
+            receipt: false,
+            requiresApproval: false,
+            active: true
+        };
+    },
+    openModal() {
+        this.editingIndex = null;
+        this.form = this.emptyForm();
+        this.open = true;
+    },
+    editPolicy(index) {
+        this.editingIndex = index;
+        let p = this.policies[index];
+        this.form = {
+            title: p.title,
+            category: p.category,
+            limit: p.limit,
+            approvalAbove: p.approvalAbove,
+            appliesTo: p.appliesTo === 'Role' ? 'role' : p.appliesTo === 'Department' ? 'department' : 'all',
+            receipt: p.receipt,
+            requiresApproval: p.requiresApproval,
+            active: p.active
+        };
+        this.open = true;
+    },
+    savePolicy() {
+        let data = {
+            ...this.form,
+            id: this.editingIndex === null ? Date.now() : this.policies[this.editingIndex].id,
+            appliesTo: this.form.appliesTo === 'role' ? 'Role' : this.form.appliesTo === 'department' ? 'Department' : 'All Employees'
+        };
+        if (this.editingIndex === null) {
+            this.policies.push(data);
+        } else {
+            this.policies[this.editingIndex] = data;
+        }
+        this.open = false;
+        this.editingIndex = null;
+        this.form = this.emptyForm();
+    },
+    money(value) {
+        return '₹' + Number(value || 0).toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+}">
+
+    <!-- Page Header -->
+    <div class="kv-page-head">
+        <div>
+            <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <span aria-current="page">Expenses</span>
+                <span aria-current="page">Expense Policies</span>
+            </nav>
+            <h1 class="kv-page-title">Expense Policies</h1>
+            <p class="kv-page-desc">Rules and spending limits for expense reimbursement</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-primary" @click="openModal()">
+                <i class="icon-plus"></i> New Policy
+            </button>
+        </div>
+    </div>
+
+    <!-- Policy Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
+        <template x-for="(policy, index) in policies" :key="policy.id">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2 font-semibold">
+                            <i class="icon-shield-check text-primary"></i>
+                            <span x-text="policy.title"></span>
+                        </div>
+
+                        <div class="flex items-center gap-1">
+                            <button type="button" class="btn btn-ghost btn-icon btn-sm"
+                                    aria-label="Edit policy" @click="editPolicy(index)">
+                                <i class="icon-pencil"></i>
+                            </button>
+                            <button type="button" class="btn btn-ghost btn-icon btn-sm"
+                                    aria-label="Delete policy"
+                                    @click="if(confirm('Delete this policy?')) policies.splice(index,1)">
+                                <i class="icon-trash-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between gap-3">
+                            <span class="text-muted">Category</span>
+                            <span class="badge badge-secondary" x-text="policy.category || 'All Categories'"></span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-muted">Spending Limit</span>
+                            <span class="font-semibold" x-text="policy.limit ? money(policy.limit) : 'No Limit'"></span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-muted">Approval Above</span>
+                            <span class="font-semibold" x-text="policy.approvalAbove || '—'"></span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-muted">Receipt Required</span>
+                            <i :class="policy.receipt ? 'icon-check-circle text-success' : 'icon-x-circle text-muted'"></i>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-muted">Requires Approval</span>
+                            <i :class="policy.requiresApproval ? 'icon-check-circle text-success' : 'icon-x-circle text-muted'"></i>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-muted">Applies To</span>
+                            <span class="font-semibold" x-text="policy.appliesTo"></span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-muted">Status</span>
+                            <span class="badge"
+                                  :class="policy.active ? 'badge-primary' : 'badge-secondary'"
+                                  x-text="policy.active ? 'Active' : 'Inactive'"></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </template>
+
+        <!-- Empty State -->
+        <template x-if="policies.length === 0">
+            <div class="card md:col-span-2 xl:col-span-3">
+                <div class="card-body">
+                    <div class="empty">
+                        <i class="icon-shield-check"></i>
+                        <h3>No policies defined yet</h3>
+                        <p>Create your first expense policy to enforce spending limits</p>
+                        <button type="button" class="btn btn-primary" @click="openModal()">
+                            <i class="icon-plus"></i> Create Policy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+
+    <!-- Add / Edit Expense Policy Modal -->
+    <div class="modal" x-show="open" x-cloak
+         @keydown.escape.window="open = false">
+
+        <!-- Modal Backdrop -->
+        <div class="modal-backdrop"
+             x-show="open"
+             x-transition.opacity
+             @click="open = false"></div>
+
+        <!-- Modal Panel -->
+        <div class="modal-panel modal-lg"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="new-policy-title"
+             x-show="open"
+             x-transition
+             x-trap.noscroll="open">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h3 class="modal-title" id="new-policy-title"
+                    x-text="editingIndex === null ? 'New Expense Policy' : 'Edit Expense Policy'"></h3>
+
+                <button type="button" class="btn btn-ghost btn-icon btn-sm"
+                        aria-label="Close" @click="open = false">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form @submit.prevent="savePolicy()">
+
+                <div class="modal-body">
+
+                    <!-- Policy Name -->
+                    <div class="mb-4">
+                        <label class="label">
+                            Policy Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="input w-full"
+                               placeholder="e.g. Travel Expenses"
+                               x-model="form.title"
+                               required>
+                    </div>
+
+                    <!-- Category and Max Amount -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+
+                        <div>
+                            <label class="label">Category</label>
+                            <select class="select w-full" x-model="form.category">
+                                <option value="">All Categories</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Accommodation">Accommodation</option>
+                                <option value="Meals & Dining">Meals &amp; Dining</option>
+                                <option value="Office Supplies">Office Supplies</option>
+                                <option value="Software">Software</option>
+                                <option value="Training">Training</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Miscellaneous">Miscellaneous</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="label">Max Amount (₹)</label>
+                            <input type="number"
+                                   class="input w-full"
+                                   placeholder="Leave blank for no limit"
+                                   min="0"
+                                   step="0.01"
+                                   x-model="form.limit">
+                        </div>
+
+                    </div>
+
+                    <!-- Approval Threshold and Applies To -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+
+                        <div>
+                            <label class="label">Approval Threshold</label>
+                            <input type="number"
+                                   class="input w-full"
+                                   placeholder="e.g. 5000"
+                                   min="0"
+                                   step="0.01"
+                                   x-model="form.approvalAbove">
+                        </div>
+
+                        <div>
+                            <label class="label">Applies To</label>
+                            <select class="select w-full" x-model="form.appliesTo">
+                                <option value="all">All Employees</option>
+                                <option value="role">By Role</option>
+                                <option value="department">By Department</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Policy Settings -->
+                    <div class="mb-4">
+
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="label">Requires Receipt</label>
+                            <input type="checkbox" x-model="form.receipt">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="label">Requires Approval</label>
+                            <input type="checkbox" x-model="form.requiresApproval">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <label class="label">Active</label>
+                            <input type="checkbox" x-model="form.active">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            @click="open = false">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary"
+                            x-text="editingIndex === null ? 'Create Policy' : 'Update Policy'">
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,268 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div x-data="{
+    open: false,
+
+    expenses: [
+        {
+            number: 'EXP-2024-00010',
+            title: 'LinkedIn Recruiter subscription - 1 month',
+            category: 'Software',
+            date: '28/12/2026',
+            amount: '33,040.00',
+            status: 'Submitted',
+            receipt: '—',
+            submittedBy: '—',
+            notes: 'LinkedIn Recruiter subscription - 1 month'
+        },
+        {
+            number: 'EXP-2024-00009',
+            title: 'Office stationery purchase',
+            category: 'Office Supplies',
+            date: '27/12/2026',
+            amount: '2,500.00',
+            status: 'Draft',
+            receipt: '—',
+            submittedBy: '—',
+            notes: 'Office stationery purchase'
+        },
+        {
+            number: 'EXP-2024-00008',
+            title: 'Business trip expenses',
+            category: 'Travel',
+            date: '25/12/2026',
+            amount: '6,500.00',
+            status: 'Approved',
+            receipt: '—',
+            submittedBy: '—',
+            notes: 'Business trip expenses'
+        },
+        {
+            number: 'EXP-2024-00007',
+            title: 'Employee training',
+            category: 'Training',
+            date: '22/12/2026',
+            amount: '4,130.00',
+            status: 'Submitted',
+            receipt: '—',
+            submittedBy: '—',
+            notes: 'Employee training'
+        }
+    ]
+}">
+
+    <!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Expenses</span>
+        </nav>
+        <h1 class="kv-page-title">Expenses</h1>
+        <p class="kv-page-desc">Track and manage business expenses</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-primary" @click="open = true">
+            <i class="icon-plus"></i> Add Expense
+        </button>
+    </div>
+</div>
+
+    <!-- Expenses Table Card -->
+    <div class="card">
+
+        <!-- Search and Status Filter -->
+        <div class="card-body">
+            <div class="flex items-center gap-3">
+
+                <div class="input-group flex-1 min-w-0">
+                    <i class="icon-search input-icon"></i>
+                    <input type="search"
+                           class="input"
+                           placeholder="Search expenses..."
+                           aria-label="Search expenses">
+                </div>
+
+                <select class="select w-44 shrink-0"
+                        aria-label="Filter by status">
+                    <option value="">All Status</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="draft">Draft</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+            </div>
+        </div>
+
+        <!-- Expenses Table -->
+        <div class="table-wrap">
+            <table class="table table-hover w-full">
+
+                <thead>
+                    <tr>
+                        <th>Expense #</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <template x-for="expense in expenses" :key="expense.number">
+                        <tr>
+                            <td>
+                                <a href="{% url 'expense_detail' %}"
+                                   class="text-primary"
+                                   x-text="expense.number">
+                                </a>
+                            </td>
+
+                            <td>
+                                <a href="{% url 'expense_detail' %}"
+                                   x-text="expense.title">
+                                </a>
+                            </td>
+
+                            <td x-text="expense.category"></td>
+                            <td x-text="expense.date"></td>
+
+                            <td x-text="'₹' + expense.amount"></td>
+
+                            <td>
+                                <a href="{% url 'expense_detail' %}">
+                                    <span class="badge"
+                                          :class="{
+                                            'badge-warning': expense.status === 'Submitted',
+                                            'badge-primary': expense.status === 'Draft',
+                                            'badge-success': expense.status === 'Approved'
+                                          }"
+                                          x-text="expense.status">
+                                    </span>
+                                </a>
+                            </td>
+
+                            <td x-text="expense.receipt"></td>
+                        </tr>
+                    </template>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Add New Expense Modal -->
+    <div class="modal" x-show="open" x-cloak
+         @keydown.escape.window="open = false">
+
+        <div class="modal-backdrop"
+             x-show="open"
+             x-transition.opacity
+             @click="open = false"></div>
+
+        <div class="modal-panel modal-lg"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="add-expense-title"
+             x-show="open"
+             x-transition
+             x-trap.noscroll="open">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h3 class="modal-title" id="add-expense-title">
+                    Add New Expense
+                </h3>
+
+                <button type="button"
+                        class="btn btn-ghost btn-icon btn-sm"
+                        aria-label="Close"
+                        @click="open = false">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+
+                <div class="mb-4">
+                    <label>Title *</label>
+                    <input type="text"
+                           class="input w-full"
+                           placeholder="e.g. Hotel stay - Mumbai trip">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+
+                    <div>
+                        <label>Category</label>
+                        <select class="select w-full">
+                            <option value="">Select...</option>
+                            <option value="travel">Travel</option>
+                            <option value="accommodation">Accommodation</option>
+                            <option value="meals-dining">Meals &amp; Dining</option>
+                            <option value="office-supplies">Office Supplies</option>
+                            <option value="software">Software</option>
+                            <option value="training">Training</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="miscellaneous">Miscellaneous</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Date *</label>
+                        <input type="date"
+                               class="input w-full"
+                               value="2026-12-31">
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+                    <label>Amount *</label>
+                    <input type="number"
+                           class="input w-full"
+                           placeholder="0.00"
+                           min="0"
+                           step="0.01">
+                </div>
+
+                <div>
+                    <label>Description</label>
+                    <textarea class="textarea w-full"
+                              rows="3"
+                              placeholder="Additional notes..."></textarea>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        @click="open = false">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-primary">
+                    Add Expense
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+{% endblock %}

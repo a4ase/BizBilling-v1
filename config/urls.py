@@ -14,8 +14,9 @@ urlpatterns = [
 
     path('accounting/journal', app_views.journal_entries, name='journal_entries'),
     path('accounting/journal/<int:journal_id>', app_views.journal_detail, name='journal_detail'),
-    path('accounting/journal/create',app_views.create_journal,name='create_journal'),
-
+    path('accounting/journal/create', app_views.create_journal, name='create_journal'),
+    path('accounting/journal/<int:journal_id>/edit', app_views.create_journal, name='edit_journal'),
+    
     path('accounting/ledger',app_views.ledger,name='ledger'),
     path('accounting/trial-balance',app_views.trial_balance,name='trial_balance'),
     path('accounting/reconciliation', app_views.reconciliation, name='reconciliation'),
@@ -66,5 +67,27 @@ urlpatterns = [
     path('settings/permissions', app_views.settings_permissions, name='settings_permissions'),
     path('settings/notifications', app_views.settings_notifications, name='settings_notifications'),
     path('settings/audit', app_views.settings_audit, name='settings_audit'),
+    # path('invoices/', app_views.invoice, name='invoice'),
+
+    path('expenses/', app_views.expenses, name='expenses'),
+    path('expense_detail/', app_views.expense_detail, name='expense_detail'),
+    path('employee_claims/', app_views.employee_claims, name='employee_claims'),
+    path('employee_claims/new/', app_views.create_claim, name='create_claim'),    
+    path('approval_queue/', app_views.approval_queue, name='approval_queue'),
+    path('expense_policies/', app_views.expense_policies, name='expense_policies'),
+
+
+    path('gst/', app_views.gst, name='gst'),
+    path('tds/', app_views.tds, name='tds'),
+    path('tax_reports/', app_views.tax_reports, name='tax_reports'),
+    path('tax_settings/', app_views.tax_settings, name='tax_settings'),
+
+    path('budgets/', app_views.budgets, name='budgets'),
+    path('budget/<int:budget_id>', app_views.budget_detail, name='budget_detail'),
+    path('forecasting/', app_views.forecasting, name='forecasting'),
+    path('variance-analysis/', app_views.variance_analysis, name='variance_analysis'),
+
+    path('approvals/', app_views.approvals, name='approvals'),
+    path('companies/', app_views.companies, name='companies'),
 
 ]

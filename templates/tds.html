@@ -1,0 +1,163 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Tax</span>
+            <span aria-current="page">TDS</span>
+        </nav>
+        <h1 class="kv-page-title">TDS Summary</h1>
+        <p class="kv-page-desc">Tax Deducted at Source — deducted vs collected</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-secondary" onclick="window.print()">
+            <i class="icon-printer"></i> Print
+        </button>
+    </div>
+</div>
+
+    <!-- Date Filter -->
+    <div class="card card-body mb-4">
+        <div class="flex items-end gap-4">
+
+            <div style="width: 14rem;">
+                <label class="label">From</label>
+                <input type="date" class="input">
+            </div>
+
+            <div style="width: 14rem;">
+                <label class="label">To</label>
+                <input type="date" class="input">
+            </div>
+
+            <div>
+                <button type="button" class="btn btn-primary">
+                    Apply Filter
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TDS Summary Cards -->
+    <div class="grid gap-4 sm:grid-cols-3 mb-4">
+
+        <!-- TDS Deducted -->
+        <div class="card card-body">
+            <div class="flex items-center gap-3">
+                <span class="ibox ibox-danger">
+                    <i class="icon-trending-down"></i>
+                </span>
+                <span class="stat-label">TDS Deducted</span>
+            </div>
+
+            <div class="stat-value mt-2 text-danger">
+                ₹0.00
+            </div>
+
+            <div class="mt-1 text-xs text-muted">
+                Deducted from vendor / supplier payments
+            </div>
+        </div>
+
+        <!-- TDS Collected -->
+        <div class="card card-body">
+            <div class="flex items-center gap-3">
+                <span class="ibox ibox-info">
+                    <i class="icon-trending-up"></i>
+                </span>
+                <span class="stat-label">TDS Collected</span>
+            </div>
+
+            <div class="stat-value mt-2 text-primary">
+                ₹0.00
+            </div>
+
+            <div class="mt-1 text-xs text-muted">
+                Deducted by customers from your invoices
+            </div>
+        </div>
+
+        <!-- Net TDS Payable -->
+        <div class="card card-body border-dashed">
+
+            <div class="flex items-center gap-3">
+                <span class="ibox">
+                    <i class="icon-landmark"></i>
+                </span>
+                <span class="stat-label">Net TDS Payable</span>
+            </div>
+
+            <div class="stat-value mt-2">
+                ₹0.00
+            </div>
+
+            <div class="mt-1">
+                <span class="badge badge-success">
+                    Credit Available
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TDS Liability Breakdown -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">TDS Liability Breakdown</h2>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Details</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="font-medium">TDS Deducted from Payments</td>
+                    <td class="text-sm text-muted">
+                        Amount deducted from vendor/supplier bills — to be deposited with government
+                    </td>
+                    <td class="text-end font-semibold text-danger tnum">₹0.00</td>
+                </tr>
+                <tr>
+                    <td class="font-medium">TDS Deducted by Customers</td>
+                    <td class="text-sm text-muted">
+                        TDS your customers deducted on your sales invoices — receivable / adjustable
+                    </td>
+                    <td class="text-end font-semibold text-primary tnum">₹0.00</td>
+                </tr>
+                <tr class="bg-success-soft">
+                    <td class="font-semibold" colspan="2">
+                        Net TDS Payable to Government
+                        <div class="text-sm text-muted font-normal">
+                            TDS Deducted − TDS Collected
+                        </div>
+                    </td>
+                    <td class="text-end font-semibold text-success tnum">₹0.00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+    <!-- TDS Information -->
+    <div class="alert alert-info mt-4">
+        <i class="icon-info"></i>
+        <div>
+            TDS must be deposited with the government by the 7th of the
+            following month. File quarterly TDS returns (Form 26Q / 27Q)
+            as applicable.
+        </div>
+    </div>
+
+{% endblock %}

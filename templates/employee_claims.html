@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Expenses</span>
+            <span aria-current="page">My Claims</span>
+        </nav>
+        <h1 class="kv-page-title">My Claims</h1>
+        <p class="kv-page-desc">Track your submitted expense claims</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'create_claim' %}" class="btn btn-primary">
+            <i class="icon-plus"></i> New Claim
+        </a>
+    </div>
+</div>
+
+    <!-- Claims Table -->
+    <div class="card">
+
+        <div class="table-wrap">
+            <table class="table table-hover w-full">
+
+                <thead>
+                    <tr>
+                        <th>Expense #</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- Empty State -->
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="empty">
+                                <i class="icon-receipt text-3xl"></i>
+
+                                <p class="text-muted">
+                                    No claims submitted yet
+                                </p>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+
+{% endblock %}

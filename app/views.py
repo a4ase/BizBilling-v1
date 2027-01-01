@@ -20,17 +20,22 @@ def edit_account(request, account_id):
 
 def account_statement(request, account_id):
     return render(request, 'account_statement.html', {'account_id': account_id})
-
 def journal_entries(request):
     saved_message = request.session.pop('saved_message', None)
-    return render(request,'journal_entries.html',{'saved_message':saved_message})
+    return render(request, 'journal_entries.html', {'saved_message': saved_message})
 
 def journal_detail(request, journal_id):
-    return render(request, 'journal_detail.html', {'journal_id': journal_id})
+    return render(request, 'journal_detail.html', {
+        'journal_id': journal_id,
+        'status': 'Draft'
+    })
 
-def create_journal(request):
+def create_journal(request, journal_id=None):
     saved_message = request.session.pop('saved_message', None)
-    return render(request,'create_journal.html',{'saved_message':saved_message})
+    return render(request, 'create_journal.html', {
+        'saved_message': saved_message,
+        'journal_id': journal_id
+    })
 
 def ledger(request):
     saved_message = request.session.pop('saved_message', None)
@@ -209,3 +214,60 @@ def settings_notifications(request):
 
 def settings_audit(request):
     return render(request, 'settings_audit.html')
+
+
+def expenses(request):
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'expenses.html', {'saved_message': saved_message})
+
+def expense_detail(request):
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'expense_detail.html', {'saved_message': saved_message})
+
+
+def employee_claims(request):
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'employee_claims.html', {'saved_message': saved_message})
+
+def create_claim(request):
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'create_claim.html', {'saved_message': saved_message})
+
+def approval_queue(request):
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'approval_queue.html', {'saved_message': saved_message})
+
+def expense_policies(request):
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'expense_policies.html', {'saved_message': saved_message})
+
+
+def gst(request):
+    return render(request, 'gst.html')
+
+def tds(request):
+    return render(request, 'tds.html')
+
+def tax_reports(request):
+    return render(request, 'tax_reports.html')
+
+def tax_settings(request):
+    return render(request, 'tax_settings.html')
+
+def budgets(request):
+    return render(request, 'budgets.html')
+
+def budget_detail(request, budget_id):
+    return render(request, 'budget_detail.html', {'budget_id': budget_id})
+
+def forecasting(request):
+    return render(request, 'forecasting.html')
+
+def variance_analysis(request):
+    return render(request, 'variance_analysis.html')
+
+def approvals(request):
+    return render(request, 'approvals.html')
+
+def companies(request):
+    return render(request, 'companies.html')

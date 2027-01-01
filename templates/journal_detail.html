@@ -13,7 +13,16 @@
             <p class="kv-page-desc">Adjustment · 19/12/2026</p>
         </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+<div class="flex flex-wrap items-center gap-2">
+    {% if status == 'Draft' %}
+        <span class="badge badge-warning">Draft</span>
+        <a href="{% url 'edit_journal' journal_id %}" class="btn btn-secondary btn-sm">
+            <i class="icon-pencil"></i> Edit
+        </a>
+        <button type="button" class="btn btn-primary btn-sm">
+            <i class="icon-check"></i> Post
+        </button>
+    {% elif status == 'Posted' %}
         <span class="badge badge-success">Posted</span>
         <button type="button" class="btn btn-secondary btn-sm">
             <i class="icon-repeat"></i> Reverse
@@ -21,7 +30,12 @@
         <button type="button" class="btn btn-danger btn-sm">
             <i class="icon-ban"></i> Void
         </button>
-    </div>
+    {% elif status == 'Voided' %}
+        <span class="badge badge-danger">Voided</span>
+    {% elif status == 'Reversed' %}
+        <span class="badge badge-warning">Reversed</span>
+    {% endif %}
+</div>
 </div>
 
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">

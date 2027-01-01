@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Tax Reports Page Heading -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Tax</span>
+            <span aria-current="page">Tax Reports</span>
+        </nav>
+        <h1 class="kv-page-title">Tax Reports</h1>
+        <p class="kv-page-desc">Overview of configured tax rates and quick access to tax modules</p>
+    </div>
+</div>
+
+<!-- Tax Module Cards -->
+<div class="grid gap-4 lg:grid-cols-3 mb-4">
+
+    <!-- GST Module -->
+    <a href="{% url 'gst' %}" class="card card-body">
+        <div class="flex items-center justify-between">
+            <i class="icon-file-text text-primary"></i>
+            <i class="icon-arrow-right text-muted"></i>
+        </div>
+
+        <h3 class="font-semibold mt-3">GST Module</h3>
+        <p class="mt-1 text-muted">
+            Output vs input GST reconciliation
+        </p>
+    </a>
+
+    <!-- TDS Module -->
+    <a href="{% url 'tds' %}" class="card card-body">
+        <div class="flex items-center justify-between">
+            <i class="icon-file-text text-warning"></i>
+            <i class="icon-arrow-right text-muted"></i>
+        </div>
+
+        <h3 class="font-semibold mt-3">TDS Module</h3>
+        <p class="mt-1 text-muted">
+            TDS deducted & collected summary
+        </p>
+    </a>
+
+    <!-- Tax Configuration -->
+    <a href="{% url 'tax_settings' %}" class="card card-body">
+        <div class="flex items-center justify-between">
+            <i class="icon-settings text-muted"></i>
+            <i class="icon-arrow-right text-muted"></i>
+        </div>
+
+        <h3 class="font-semibold mt-3">Tax Configuration</h3>
+        <p class="mt-1 text-muted">
+            Manage GST, TDS & TCS rates
+        </p>
+    </a>
+
+</div>
+
+<!-- Tax Report Filters -->
+<section class="card card-body mb-4">
+
+    <form method="get" class="flex items-end gap-4">
+
+        <!-- From Date -->
+        <div style="width: 14rem;">
+            <label class="label">From</label>
+            <input
+                type="date"
+                name="from"
+                class="input"
+                value="{{ request.GET.from }}"
+            >
+        </div>
+
+        <!-- To Date -->
+        <div style="width: 14rem;">
+            <label class="label">To</label>
+            <input
+                type="date"
+                name="to"
+                class="input"
+                value="{{ request.GET.to }}"
+            >
+        </div>
+
+        <!-- Tax Type -->
+        <div style="width: 14rem;">
+            <label class="label">Type</label>
+            <select name="type" class="input">
+                <option value="">All Types</option>
+                <option value="GST">GST</option>
+                <option value="CGST">CGST</option>
+                <option value="SGST">SGST</option>
+                <option value="IGST">IGST</option>
+                <option value="TDS">TDS</option>
+                <option value="TCS">TCS</option>
+            </select>
+        </div>
+
+        <!-- Apply Filter -->
+        <div>
+            <button type="submit" class="btn btn-primary">
+                Apply
+            </button>
+        </div>
+
+    </form>
+
+</section>
+<!-- Active Tax Rates Table -->
+<section class="card">
+
+    <div class="card-header flex items-center justify-between">
+        <h2 class="card-title">
+            <i class="icon-calculator me-2"></i>
+            Active Tax Rates
+        </h2>
+
+        <span class="badge badge-primary">8 rates</span>
+    </div>
+
+    <div class="card-body">
+        <div class="-m-5 !w-auto table-wrap relative">
+
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th class="text-end">Rate</th>
+                        <th>HSN / SAC</th>
+                        <th>GST Split</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td class="font-medium">GST 0%</td>
+                        <td><span class="badge badge-info">GST</span></td>
+                        <td class="text-end font-semibold tnum">0.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="tnum">CGST 0.00% &nbsp; SGST 0.00%</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">GST 5%</td>
+                        <td><span class="badge badge-info">GST</span></td>
+                        <td class="text-end font-semibold tnum">5.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="tnum">CGST 2.50% &nbsp; SGST 2.50%</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">GST 12%</td>
+                        <td><span class="badge badge-info">GST</span></td>
+                        <td class="text-end font-semibold tnum">12.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="tnum">CGST 6.00% &nbsp; SGST 6.00%</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">GST 18%</td>
+                        <td><span class="badge badge-info">GST</span></td>
+                        <td class="text-end font-semibold tnum">18.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="tnum">CGST 9.00% &nbsp; SGST 9.00%</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">GST 28%</td>
+                        <td><span class="badge badge-info">GST</span></td>
+                        <td class="text-end font-semibold tnum">28.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="tnum">CGST 14.00% &nbsp; SGST 14.00%</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">TDS 1%</td>
+                        <td><span class="badge badge-warning">TDS</span></td>
+                        <td class="text-end font-semibold tnum">1.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="text-muted">—</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">TDS 2%</td>
+                        <td><span class="badge badge-warning">TDS</span></td>
+                        <td class="text-end font-semibold tnum">2.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="text-muted">—</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-medium">TDS 10%</td>
+                        <td><span class="badge badge-warning">TDS</span></td>
+                        <td class="text-end font-semibold tnum">10.00%</td>
+                        <td class="text-muted">—</td>
+                        <td class="text-muted">—</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

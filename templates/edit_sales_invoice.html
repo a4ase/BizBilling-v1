@@ -139,25 +139,27 @@
                                 </tr>
                             </template>
                         </tbody>
+<tfoot>
+    <tr class="bg-surface-2">
+        <td colspan="6" class="px-5 py-2.5 text-end text-muted">Subtotal</td>
+        <td class="px-5 py-2.5 text-end tnum" x-text="money(subtotal)"></td>
+        <td></td>
+    </tr>
+    <tr class="bg-surface-2">
+        <td colspan="6" class="px-5 py-2.5 text-end text-muted">GST</td>
+        <td class="px-5 py-2.5 text-end tnum" x-text="money(gst)"></td>
+        <td></td>
+    </tr>
+    <tr class="bg-surface-2 border-t border-line">
+        <td colspan="6" class="px-5 py-3 text-end font-semibold">Grand Total</td>
+        <td class="px-5 py-3 text-end text-base font-semibold tnum" x-text="money(total)"></td>
+        <td></td>
+    </tr>
+</tfoot>
                     </table>
                 </div>
             </div>
-            <div class="card-body border-t border-line">
-                <div class="grid gap-2 sm:w-72 sm:ml-auto text-sm">
-                    <div class="flex justify-between">
-                        <span class="text-muted">Subtotal</span>
-                        <span class="font-medium" x-text="money(subtotal)"></span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-muted">GST</span>
-                        <span class="font-medium" x-text="money(gst)"></span>
-                    </div>
-                    <div class="flex justify-between border-t border-line pt-3">
-                        <span class="font-semibold">Grand Total</span>
-                        <span class="text-xl font-semibold" x-text="money(total)"></span>
-                    </div>
-                </div>
-            </div>
+
         </section>
 
         <!-- Notes & Terms -->

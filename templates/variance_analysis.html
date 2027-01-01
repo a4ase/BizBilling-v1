@@ -1,0 +1,141 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'budgets' %}">Budgets</a>
+            <span aria-current="page">Budget Variance Analysis</span>
+        </nav>
+        <h1 class="kv-page-title">Budget Variance Analysis</h1>
+        <p class="kv-page-desc">Compare budgeted vs actual spending across all budgets</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'budgets' %}" class="btn btn-secondary">
+            <i class="icon-arrow-left"></i> Back to Budgets
+        </a>
+    </div>
+</div>
+
+<!-- Variance Summary Cards -->
+<div class="space-y-4">
+
+    <div class="grid gap-4 md:grid-cols-3">
+        <div class="card card-body">
+            <div class="stat-label">Total Budgeted</div>
+            <div class="stat-value mt-1 tnum">₹1,98,00,000.00</div>
+        </div>
+        <div class="card card-body">
+            <div class="stat-label">Total Actual</div>
+            <div class="stat-value mt-1 tnum">₹1,12,20,000.00</div>
+        </div>
+        <div class="card card-body">
+            <div class="stat-label">Overall Variance</div>
+            <div class="stat-value mt-1 tnum text-success">+₹85,80,000.00</div>
+        </div>
+    </div>
+
+    <!-- Variance by Budget -->
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Variance by Budget</h2>
+        </div>
+        <div class="card-body">
+            <div class="-m-5 !w-auto table-wrap relative">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Budget Name</th>
+                            <th>Status</th>
+                            <th class="text-end">Budgeted</th>
+                            <th class="text-end">Actual</th>
+                            <th class="text-end">Variance</th>
+                            <th>Utilization</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-medium">FY 2024-25 Annual Operating Budget</td>
+                            <td><span class="badge badge-success">Approved</span></td>
+                            <td class="text-end tnum">₹1,20,00,000.00</td>
+                            <td class="text-end tnum">₹84,50,000.00</td>
+                            <td class="text-end tnum text-success">+₹35,50,000.00</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="progress w-24" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="FY 2024-25 Annual Operating Budget utilization">
+                                        <div class="progress-bar" style="width: 70%"></div>
+                                    </div>
+                                    <span class="text-sm text-muted tnum">70%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">Q3 2024-25 Marketing Budget</td>
+                            <td><span class="badge badge-success">Approved</span></td>
+                            <td class="text-end tnum">₹8,00,000.00</td>
+                            <td class="text-end tnum">₹6,20,000.00</td>
+                            <td class="text-end tnum text-success">+₹1,80,000.00</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="progress w-24" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100" aria-label="Q3 2024-25 Marketing Budget utilization">
+                                        <div class="progress-bar" style="width: 78%"></div>
+                                    </div>
+                                    <span class="text-sm text-muted tnum">78%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">Q3 2024-25 IT Infrastructure</td>
+                            <td><span class="badge badge-success">Approved</span></td>
+                            <td class="text-end tnum">₹15,00,000.00</td>
+                            <td class="text-end tnum">₹9,50,000.00</td>
+                            <td class="text-end tnum text-success">+₹5,50,000.00</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="progress w-24" role="progressbar" aria-valuenow="63" aria-valuemin="0" aria-valuemax="100" aria-label="Q3 2024-25 IT Infrastructure utilization">
+                                        <div class="progress-bar" style="width: 63%"></div>
+                                    </div>
+                                    <span class="text-sm text-muted tnum">63%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">Q4 2024-25 Sales Target Budget</td>
+                            <td><span class="badge badge-neutral">Draft</span></td>
+                            <td class="text-end tnum">₹20,00,000.00</td>
+                            <td class="text-end tnum">₹0.00</td>
+                            <td class="text-end tnum text-success">+₹20,00,000.00</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="progress w-24" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Q4 2024-25 Sales Target Budget utilization">
+                                        <div class="progress-bar" style="width: 0%"></div>
+                                    </div>
+                                    <span class="text-sm text-muted tnum">0%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">Product Launch - AI Module</td>
+                            <td><span class="badge badge-success">Approved</span></td>
+                            <td class="text-end tnum">₹35,00,000.00</td>
+                            <td class="text-end tnum">₹12,00,000.00</td>
+                            <td class="text-end tnum text-success">+₹23,00,000.00</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="progress w-24" role="progressbar" aria-valuenow="34" aria-valuemin="0" aria-valuemax="100" aria-label="Product Launch - AI Module utilization">
+                                        <div class="progress-bar" style="width: 34%"></div>
+                                    </div>
+                                    <span class="text-sm text-muted tnum">34%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

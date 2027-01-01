@@ -3,15 +3,17 @@
 {% block content %}
 
 <div class="kv-page-head">
-  <div>
-    <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
-      <a href="{% url 'dashboard' %}">Home</a>
-    <a href="{% url 'journal_entries'%}">Journal Entries</a><span aria-current="page">Create invoice</span>    </nav>
-        <h1 class="kv-page-title">Create Journal Entries</h1>
-    <p class="kv-page-desc">Create a double-entry journal record.</p>
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <a href="{% url 'journal_entries' %}">Journal Entries</a>
+            <span aria-current="page">{% if journal_id %}Edit Journal{% else %}Create Journal{% endif %}</span>
+        </nav>
+        <h1 class="kv-page-title">{% if journal_id %}Edit Journal Entry{% else %}Create Journal Entries{% endif %}</h1>
+        <p class="kv-page-desc">{% if journal_id %}Update the double-entry journal record.{% else %}Create a double-entry journal record.{% endif %}</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{% url 'journal_entries'%}" class="btn btn-secondary">Cancel</a>
+        <a href="{% url 'journal_entries' %}" class="btn btn-secondary">Cancel</a>
     </div>
 </div>
 
@@ -96,7 +98,10 @@
           <div class="flex items-baseline justify-between border-t border-line pt-3"><span class="font-semibold">Difference</span><span class="text-2xl font-semibold tnum" x-text="money(Math.abs(totalDebit - totalCredit))"></span></div>
         </div>
         <div class="card-footer grid gap-2">
-          <button type="submit" class="btn btn-primary w-full"><i class="icon-save"></i>Save journal entry</button>
+<button type="submit" class="btn btn-primary w-full">
+    <i class="icon-save"></i>
+    {% if journal_id %}Update Journal Entry{% else %}Save Journal Entry{% endif %}
+</button>
           <button type="button" class="btn btn-secondary w-full" @click="window.history.back()">Cancel</button>
         </div>
       </section>

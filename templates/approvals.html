@@ -1,0 +1,139 @@
+
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+
+<!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Approvals</span>
+        </nav>
+        <h1 class="kv-page-title">Approvals</h1>
+        <p class="kv-page-desc">Review and action pending approval requests</p>
+    </div>
+</div>
+
+    <!-- Approval Summary Cards -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <!-- Pending -->
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-clock text-3xl" style="color: #eab308;"></i>
+                <div>
+                    <div class="stat-value">0</div>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assigned to Me -->
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-alert-triangle text-3xl" style="color: #3b82f6;"></i>
+                <div>
+                    <div class="stat-value">0</div>
+                    <span class="stat-label">Assigned to Me</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved -->
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-circle-check text-3xl" style="color: #22c55e;"></i>
+                <div>
+                    <div class="stat-value">0</div>
+                    <span class="stat-label">Approved</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rejected -->
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-circle-x text-3xl" style="color: #ef4444;"></i>
+                <div>
+                    <div class="stat-value">0</div>
+                    <span class="stat-label">Rejected</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Approval Filters -->
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+
+        <!-- Approval Status Tabs -->
+        <div class="tabs-pill" x-data="{ activeTab: 'all' }">
+
+            <button type="button"
+                class="tab"
+                :class="activeTab === 'all' ? 'is-active' : ''"
+                @click="activeTab = 'all'">
+                All
+            </button>
+
+            <button type="button"
+                class="tab"
+                :class="activeTab === 'assigned' ? 'is-active' : ''"
+                @click="activeTab = 'assigned'">
+                Assigned to Me
+            </button>
+
+            <button type="button"
+                class="tab"
+                :class="activeTab === 'pending' ? 'is-active' : ''"
+                @click="activeTab = 'pending'">
+                Pending
+            </button>
+
+            <button type="button"
+                class="tab"
+                :class="activeTab === 'completed' ? 'is-active' : ''"
+                @click="activeTab = 'completed'">
+                Completed
+            </button>
+
+        </div>
+
+        <!-- Module Dropdown -->
+        <select class="input" style="width: 13.5rem;">
+            <option value="">All Modules</option>
+            <option>Accounting</option>
+            <option>Invoicing</option>
+            <option>Expenses</option>
+            <option>Banking</option>
+            <option>Payroll & HR</option>
+            <option>Budget</option>
+        </select>
+
+    </div>
+
+        <!-- Empty State -->
+    <div class="card card-body mt-4">
+        <div class="flex flex-col items-center justify-center py-16 text-center">
+
+            <i class="icon-clipboard-list text-4xl text-muted"></i>
+
+            <h3 class="mt-4 font-semibold">
+                No approval requests found
+            </h3>
+
+            <p class="mt-2 text-muted">
+                Requests submitted for approval will appear here
+            </p>
+
+        </div>
+    </div>
+
+
+{% endblock %}
+
+
+
+

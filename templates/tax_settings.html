@@ -1,0 +1,573 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Tax Settings Page -->
+<div class="space-y-4" x-data="{ modalOpen: false }">
+
+    <!-- Page Header -->
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Tax</span>
+            <span aria-current="page">Tax Settings</span>
+        </nav>
+        <h1 class="kv-page-title">Tax Settings</h1>
+        <p class="kv-page-desc">Configure GST, TDS, TCS and other tax rates</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-primary" @click="modalOpen = true">
+            <i class="icon-plus"></i> Add Tax Rate
+        </button>
+    </div>
+</div>
+
+<!-- Tax Summary Cards -->
+    <div class="grid gap-4 md:grid-cols-3">
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-calculator text-2xl"></i>
+                <div>
+                    <div class="text-2xl font-semibold">8</div>
+                    <div class="text-sm text-muted">Total Rates</div>
+                </div>
+            </div>
+        </div>
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-calculator text-2xl text-success"></i>
+                <div>
+                    <div class="text-2xl font-semibold text-success">8</div>
+                    <div class="text-sm text-muted">Active</div>
+                </div>
+            </div>
+        </div>
+        <div class="card card-body">
+            <div class="flex items-center gap-4">
+                <i class="icon-calculator text-2xl text-muted"></i>
+                <div>
+                    <div class="text-2xl font-semibold text-muted">0</div>
+                    <div class="text-sm text-muted">Inactive</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GST Rates Section -->
+    <section class="card" x-data>
+        <div class="card-header">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="badge badge-primary">GST</span>
+                <h2 class="card-title">GST Rates</h2>
+                <p class="card-desc">— Goods &amp; Services Tax (combined)</p>
+                <span class="badge badge-primary ms-auto">5 rates</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="-m-5 !w-auto table-wrap relative">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Rate</th>
+                            <th>HSN / SAC</th>
+                            <th>Components</th>
+                            <th>Active</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- GST 0% -->
+                        <tr>
+                            <td class="font-medium">GST 0%</td>
+                            <td class="font-semibold tnum">0.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="badge badge-primary">C 0.00%</span>
+                                    <span class="badge badge-primary">S 0.00%</span>
+                                    <span class="badge badge-primary">I 0.00%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit GST 0%"
+                                        @click="$dispatch('edit-tax', { name: 'GST 0%', type: 'GST', rate: '0.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete GST 0%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- GST 5% -->
+                        <tr>
+                            <td class="font-medium">GST 5%</td>
+                            <td class="font-semibold tnum">5.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="badge badge-primary">C 2.50%</span>
+                                    <span class="badge badge-primary">S 2.50%</span>
+                                    <span class="badge badge-primary">I 5.00%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit GST 5%"
+                                        @click="$dispatch('edit-tax', { name: 'GST 5%', type: 'GST', rate: '5.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete GST 5%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- GST 12% -->
+                        <tr>
+                            <td class="font-medium">GST 12%</td>
+                            <td class="font-semibold tnum">12.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="badge badge-primary">C 6.00%</span>
+                                    <span class="badge badge-primary">S 6.00%</span>
+                                    <span class="badge badge-primary">I 12.00%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit GST 12%"
+                                        @click="$dispatch('edit-tax', { name: 'GST 12%', type: 'GST', rate: '12.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete GST 12%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- GST 18% -->
+                        <tr>
+                            <td class="font-medium">GST 18%</td>
+                            <td class="font-semibold tnum">18.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="badge badge-primary">C 9.00%</span>
+                                    <span class="badge badge-primary">S 9.00%</span>
+                                    <span class="badge badge-primary">I 18.00%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit GST 18%"
+                                        @click="$dispatch('edit-tax', { name: 'GST 18%', type: 'GST', rate: '18.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete GST 18%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- GST 28% -->
+                        <tr>
+                            <td class="font-medium">GST 28%</td>
+                            <td class="font-semibold tnum">28.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="badge badge-primary">C 14.00%</span>
+                                    <span class="badge badge-primary">S 14.00%</span>
+                                    <span class="badge badge-primary">I 28.00%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit GST 28%"
+                                        @click="$dispatch('edit-tax', { name: 'GST 28%', type: 'GST', rate: '28.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete GST 28%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TDS Rates Section -->
+    <section class="card" x-data>
+        <div class="card-header">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="badge badge-warning">TDS</span>
+                <h2 class="card-title">TDS Rates</h2>
+                <p class="card-desc">— Tax Deducted at Source</p>
+                <span class="badge badge-warning ms-auto">3 rates</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="-m-5 !w-auto table-wrap relative">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Rate</th>
+                            <th>HSN / SAC</th>
+                            <th>Active</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- TDS 1% -->
+                        <tr>
+                            <td class="font-medium">TDS 1%</td>
+                            <td class="font-semibold tnum">1.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit TDS 1%"
+                                        @click="$dispatch('edit-tax', { name: 'TDS 1%', type: 'TDS', rate: '1.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete TDS 1%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- TDS 2% -->
+                        <tr>
+                            <td class="font-medium">TDS 2%</td>
+                            <td class="font-semibold tnum">2.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit TDS 2%"
+                                        @click="$dispatch('edit-tax', { name: 'TDS 2%', type: 'TDS', rate: '2.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete TDS 2%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- TDS 10% -->
+                        <tr>
+                            <td class="font-medium">TDS 10%</td>
+                            <td class="font-semibold tnum">10.00%</td>
+                            <td class="text-muted">—</td>
+                            <td>
+                                <input type="checkbox" class="switch" checked>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Edit TDS 10%"
+                                        @click="$dispatch('edit-tax', { name: 'TDS 10%', type: 'TDS', rate: '10.00', hsn: '', active: $el.closest('tr').querySelector('.switch').checked })">
+                                        <i class="icon-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-ghost btn-icon btn-sm"
+                                        aria-label="Delete TDS 10%">
+                                        <i class="icon-trash-2"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Tax Rate Modal -->
+    <div class="modal" x-show="modalOpen" x-cloak
+        @keydown.escape.window="modalOpen = false">
+
+        <div class="modal-backdrop"
+            x-show="modalOpen"
+            x-transition.opacity
+            @click="modalOpen = false">
+        </div>
+
+        <div class="modal-panel modal-lg"
+            role="dialog"
+            aria-modal="true"
+            x-show="modalOpen"
+            x-transition
+            x-trap.noscroll="modalOpen">
+
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h3 class="modal-title">
+                        <i class="icon-calculator"></i>
+                        Add Tax Rate
+                    </h3>
+                    <button type="button"
+                        class="btn btn-ghost btn-icon btn-sm"
+                        aria-label="Close"
+                        @click="modalOpen = false">
+                        <i class="icon-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="label">
+                        Tax Rate Name <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="input"
+                        placeholder="e.g. GST 18%, TDS @ 10%">
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2 mb-4">
+                    <div>
+                        <label class="label">
+                            Tax Type <span class="text-danger">*</span>
+                        </label>
+                        <select class="input">
+                            <option value="GST">GST — Goods &amp; Services Tax</option>
+                            <option value="TDS">TDS — Tax Deducted at Source</option>
+                            <option value="TCS">TCS — Tax Collected at Source</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">
+                            Rate (%) <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" class="input"
+                            placeholder="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="card card-body mb-4">
+                    <div class="flex items-center gap-2 text-muted">
+                        <i class="icon-info"></i>
+                        <p class="text-sm">
+                            <strong>GST:</strong>
+                            Goods &amp; Services Tax (combined)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="label">
+                        HSN / SAC Code <span class="text-muted">(optional)</span>
+                    </label>
+                    <input type="text" class="input"
+                        placeholder="e.g. 9983, 8471">
+                    <p class="text-sm text-muted mt-1">
+                        Harmonised System / Service Accounting Code for GST filing
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" class="switch" checked>
+                    <label>Active — available for invoices and expenses</label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @click="modalOpen = false">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary" @click="modalOpen = false">
+                    Create Tax Rate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Tax Rate Modal -->
+    <div class="modal" x-show="editOpen" x-cloak
+        x-data="{ editOpen: false, form: { name: '', type: 'GST', rate: '', hsn: '', active: true } }"
+        @edit-tax.window="form = { ...$event.detail, rate: Number($event.detail.rate).toFixed(4), title: $event.detail.name }; editOpen = true"
+        @keydown.escape.window="editOpen = false">
+
+        <div class="modal-backdrop"
+            x-show="editOpen"
+            x-transition.opacity
+            @click="editOpen = false">
+        </div>
+
+        <div class="modal-panel modal-lg"
+            role="dialog"
+            aria-modal="true"
+            x-show="editOpen"
+            x-transition
+            x-trap.noscroll="editOpen">
+
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h3 class="modal-title">
+                        <i class="icon-pencil"></i>
+                        <span x-text="'Edit — ' + form.title">Edit</span>
+                    </h3>
+                    <button type="button"
+                        class="btn btn-ghost btn-icon btn-sm"
+                        aria-label="Close"
+                        @click="editOpen = false">
+                        <i class="icon-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="label">
+                        Tax Rate Name <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="input" x-model="form.name"
+                        placeholder="e.g. GST 18%, TDS @ 10%">
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2 mb-4">
+                    <div>
+                        <label class="label">
+                            Tax Type <span class="text-danger">*</span>
+                        </label>
+                        <select class="input" x-model="form.type">
+                            <option value="GST">GST — Goods &amp; Services Tax</option>
+                            <option value="TDS">TDS — Tax Deducted at Source</option>
+                            <option value="TCS">TCS — Tax Collected at Source</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">
+                            Rate (%) <span class="text-danger">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" class="input w-full pe-8" x-model="form.rate"
+                                placeholder="0.0000" step="0.0001" min="0">
+                            <span class="pointer-events-none absolute inset-y-0 end-3 flex items-center text-muted">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-body mb-4">
+                    <div class="flex items-center gap-2 text-muted">
+                        <i class="icon-info"></i>
+                        <p class="text-sm">
+                            <strong x-text="form.type + ':'">GST:</strong>
+                            <span x-text="{ GST: 'Goods & Services Tax (combined)', TDS: 'Tax Deducted at Source', TCS: 'Tax Collected at Source' }[form.type]">Goods &amp; Services Tax (combined)</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="label">
+                        HSN / SAC Code <span class="text-muted">(optional)</span>
+                    </label>
+                    <input type="text" class="input" x-model="form.hsn"
+                        placeholder="e.g. 9983, 8471">
+                    <p class="text-sm text-muted mt-1">
+                        Harmonised System / Service Accounting Code for GST filing
+                    </p>
+                </div>
+
+                <div class="mb-4 rounded-card border border-dashed border-line p-3" x-show="form.type === 'GST'">
+                    <div class="mb-2 text-sm font-medium text-muted">GST Component Breakdown</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="rounded-control bg-primary-soft text-primary-soft-fg py-2 text-center">
+                            <div class="text-sm font-medium">CGST</div>
+                            <div class="font-semibold tnum" x-text="(Number(form.rate || 0) / 2).toFixed(2) + '%'">0.00%</div>
+                        </div>
+                        <div class="rounded-control bg-primary-soft text-primary-soft-fg py-2 text-center">
+                            <div class="text-sm font-medium">SGST</div>
+                            <div class="font-semibold tnum" x-text="(Number(form.rate || 0) / 2).toFixed(2) + '%'">0.00%</div>
+                        </div>
+                        <div class="rounded-control bg-primary-soft text-primary-soft-fg py-2 text-center">
+                            <div class="text-sm font-medium">IGST</div>
+                            <div class="font-semibold tnum" x-text="(Number(form.rate || 0)).toFixed(2) + '%'">0.00%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" class="switch" x-model="form.active">
+                    <label>Active — available for invoices and expenses</label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @click="editOpen = false">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary" @click="editOpen = false">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
