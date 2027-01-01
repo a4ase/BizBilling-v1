@@ -1,26 +1,31 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block content %}
+
 <div class="kv-page-head">
     <div class="flex items-center gap-3">
         <div>
             <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
                 <a href="{% url 'dashboard' %}">Home</a>
                 <a href="{% url 'customers' %}">Customers</a>
-                <span aria-current="page">Reliance Industries Ltd</span>
+                <span aria-current="page">{{ customer.name }}</span>
             </nav>
-            <h1 class="kv-page-title">Reliance Industries Ltd</h1>
-            <p class="kv-page-desc">accounts@reliance.com</p>
+            <h1 class="kv-page-title">{{ customer.name }}</h1>
+            <p class="kv-page-desc">{{ customer.email|default:"—" }}</p>
         </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <span class="badge badge-success">Active</span>
-<a href="{% url 'account_statement' account_id %}" class="btn btn-secondary btn-sm">
-    <i class="icon-file-text"></i> Statement
-</a>
-<a href="{% url 'edit_customer' customer_id %}" class="btn btn-secondary btn-sm">
-    <i class="icon-square-pen"></i> Edit
-</a>
+        {% if customer.status == 'active' %}
+            <span class="badge badge-success">Active</span>
+        {% else %}
+            <span class="badge badge-danger">Inactive</span>
+        {% endif %}
+        <a href="{% url 'account_statement' account_id %}" class="btn btn-secondary btn-sm">
+            <i class="icon-file-text"></i> Statement
+        </a>
+        <a href="{% url 'edit_customer' customer_id %}" class="btn btn-secondary btn-sm">
+            <i class="icon-square-pen"></i> Edit
+        </a>
     </div>
 </div>
 
@@ -28,15 +33,15 @@
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <div class="card card-body">
         <div class="text-xs text-muted">GST Number</div>
-        <div class="font-semibold tnum mt-1">27AAACR5055K1ZP</div>
+        <div class="font-semibold tnum mt-1">{{ customer.gstin|default:"—" }}</div>
     </div>
     <div class="card card-body">
         <div class="text-xs text-muted">PAN Number</div>
-        <div class="font-semibold tnum mt-1">AAACR5055K</div>
+        <div class="font-semibold tnum mt-1">{{ customer.pan|default:"—" }}</div>
     </div>
     <div class="card card-body">
         <div class="text-xs text-muted">Credit Terms</div>
-        <div class="font-semibold tnum mt-1">45 days</div>
+        <div class="font-semibold tnum mt-1">{{ customer.credit_days }} days</div>
     </div>
     <div class="card card-body">
         <div class="text-xs text-muted">Outstanding</div>
@@ -49,20 +54,29 @@
     <section class="card">
         <div class="card-header"><h2 class="card-title">Contact Details</h2></div>
         <ul class="card-body space-y-3 text-sm">
-            <li class="flex justify-between gap-3"><span class="text-muted">Phone</span><span class="tnum">022-22780000</span></li>
-            <li class="flex justify-between gap-3"><span class="text-muted">City</span><span>—</span></li>
-            <li class="flex justify-between gap-3"><span class="text-muted">State</span><span>—</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Phone</span><span>{{ customer.phone|default:customer.mobile|default:"—" }}</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Email</span><span>{{ customer.email|default:"—" }}</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Address</span><span class="text-end">{{ customer.address|default:"—" }}</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Location</span><span>{{ customer.city }}{% if customer.state %}, {{ customer.state }}{% endif %}</span></li>
         </ul>
     </section>
     <section class="card">
         <div class="card-header"><h2 class="card-title">Financial</h2></div>
         <ul class="card-body space-y-3 text-sm">
-            <li class="flex justify-between gap-3"><span class="text-muted">Currency</span><span>INR</span></li>
-            <li class="flex justify-between gap-3"><span class="text-muted">Credit Limit</span><span class="tnum">₹50,00,000.00</span></li>
-            <li class="flex justify-between gap-3"><span class="text-muted">Total Invoices</span><span class="tnum">2</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Currency</span><span>{{ customer.currency }}</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Credit Limit</span><span class="tnum">₹{{ customer.credit_limit|floatformat:2 }}</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Credit Days</span><span>{{ customer.credit_days }} days</span></li>
+            <li class="flex justify-between gap-3"><span class="text-muted">Payment Terms</span><span>{{ customer.payment_terms }}</span></li>
         </ul>
     </section>
 </div>
+
+{% if customer.notes %}
+<section class="card mt-4">
+    <div class="card-header"><h2 class="card-title">Internal Notes</h2></div>
+    <div class="card-body text-sm">{{ customer.notes|linebreaksbr }}</div>
+</section>
+{% endif %}
 
 <!-- Recent invoices -->
 <section class="card mt-4">

@@ -1,6 +1,8 @@
+
 {% extends 'base.html' %}
 {% load static %}
 {% block content %}
+
 <div class="kv-page-head">
     <div>
         <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
@@ -8,90 +10,181 @@
             <span aria-current="page">My Profile</span>
         </nav>
         <h1 class="kv-page-title">My Profile</h1>
-        <p class="kv-page-desc">Manage your account information</p>
+        <p class="kv-page-desc">Manage your branch account information</p>
     </div>
 </div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="hint {% if message.tags == 'error' %}hint-error{% else %}hint-success{% endif %} mb-3">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
 <div class="grid items-start gap-4 lg:grid-cols-2">
 
-  <!-- Left column -->
-  <div class="space-y-4">
+    <!-- Left Column -->
+    <div class="space-y-4">
 
-  <!-- Profile header -->
-  <section class="card">
-    <div class="card-body flex items-center gap-4">
-      <div class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary-soft-fg">SA</div>
-      <div>
-        <h2 class="card-title">Super Admin</h2>
-        <div class="mt-1 flex items-center gap-2 text-xs text-muted"><i class="icon-mail"></i>super@aifms.com</div>
-        <div class="mt-1 flex items-center gap-2 text-xs text-muted"><i class="icon-building-2"></i>AI Financial Services Ltd</div>
-        <div class="mt-1 flex items-center gap-2 text-xs text-muted"><i class="icon-shield"></i><span class="badge badge-primary">Super Admin</span></div>
-      </div>
+        <!-- Profile Header -->
+        <section class="card">
+            <div class="card-body flex items-center gap-4">
+                <div class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary-soft-fg">
+                    BR
+                </div>
+                <div>
+                    <h2 class="card-title">{{ branch.branch_name }}</h2>
+                    <div class="mt-1 flex items-center gap-2 text-xs text-muted">
+                        <i class="icon-user"></i>{{ branch.username }}
+                    </div>
+                    <div class="mt-1 flex items-center gap-2 text-xs text-muted">
+                        <i class="icon-building-2"></i>Branch Code: {{ branch.branch_code }}
+                    </div>
+                    <div class="mt-1">
+                        {% if branch.status == 'active' %}
+                            <span class="badge badge-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Personal Information -->
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Branch Information</h2>
+                    <p class="text-xs text-muted mt-1">Update your branch details</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_profile">
+
+                    <div>
+                        <label class="label" for="branch-name">
+                            <i class="icon-building-2"></i> Branch Name *
+                        </label>
+                        <input id="branch-name" name="branch_name" type="text"
+                            class="input" value="{{ branch.branch_name }}" required>
+                    </div>
+
+                    <div>
+                        <label class="label" for="branch-code">
+                            <i class="icon-hash"></i> Branch Code
+                        </label>
+                        <input id="branch-code" type="text" class="input"
+                            value="{{ branch.branch_code }}" disabled>
+                        <p class="mt-1 text-xs text-muted">Branch code cannot be changed here.</p>
+                    </div>
+
+                    <div>
+                        <label class="label" for="branch-username">
+                            <i class="icon-user"></i> Username
+                        </label>
+                        <input id="branch-username" type="text" class="input"
+                            value="{{ branch.username }}" disabled>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="icon-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </section>
+
     </div>
-  </section>
 
-  <!-- Personal information -->
-  <section class="card">
-    <div class="card-header"><div><h2 class="card-title">Personal Information</h2></div></div>
-    <div class="card-body">
-      <form class="space-y-4" @submit.prevent="$store.toasts.push({ title: 'Saved', text: 'Profile updated.', type: 'success' })">
-        <div>
-          <label class="label" for="p-name"><i class="icon-user"></i> Full Name *</label>
-          <input id="p-name" type="text" class="input" value="Super Admin" required>
-        </div>
-        <div>
-          <label class="label" for="p-email"><i class="icon-mail"></i> Email</label>
-          <input id="p-email" type="email" class="input" value="super@aifms.com" disabled>
-          <p class="mt-1 text-xs text-muted">Email cannot be changed here. Contact your administrator.</p>
-        </div>
-        <div>
-          <label class="label" for="p-phone"><i class="icon-phone"></i> Phone</label>
-          <input id="p-phone" type="tel" class="input" placeholder="+91 98765 43210">
-        </div>
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-      </form>
+    <!-- Right Column -->
+    <div class="space-y-4">
+
+        <!-- Change Password -->
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">
+                        <i class="icon-lock"></i> Change Password
+                    </h2>
+                    <p class="text-xs text-muted mt-1">Update your account password</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_password">
+
+                    <div>
+                        <label class="label" for="p-current">Current Password *</label>
+                        <input id="p-current" name="current_password" type="password"
+                            class="input" autocomplete="current-password" required>
+                    </div>
+
+                    <div>
+                        <label class="label" for="p-new">New Password *</label>
+                        <input id="p-new" name="new_password" type="password"
+                            class="input" autocomplete="new-password" minlength="8" required>
+                    </div>
+
+                    <div>
+                        <label class="label" for="p-confirm">Confirm New Password *</label>
+                        <input id="p-confirm" name="confirm_password" type="password"
+                            class="input" autocomplete="new-password" minlength="8" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-outline">
+                        <i class="icon-key-round"></i> Update Password
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Account Information -->
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Account Information</h2>
+                </div>
+            </div>
+            <div class="card-body space-y-3">
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted">Branch ID</span>
+                    <span class="font-mono text-xs">#{{ branch.id }}</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted">Branch Code</span>
+                    <span class="font-mono text-xs">{{ branch.branch_code }}</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted">Account Status</span>
+                    <span class="font-mono text-xs">{{ branch.get_status_display }}</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted">Member Since</span>
+                    <span class="font-mono text-xs">{{ branch.created_at|date:"d F Y" }}</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted">Last Updated</span>
+                    <span class="font-mono text-xs">{{ branch.updated_at|date:"d F Y" }}</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted">Timezone</span>
+                    <span class="font-mono text-xs">Asia/Kolkata</span>
+                </div>
+
+            </div>
+        </section>
+
     </div>
-  </section>
-
-  </div>
-
-  <!-- Right column -->
-  <div class="space-y-4">
-
-  <!-- Change password -->
-  <section class="card">
-    <div class="card-header"><div><h2 class="card-title"><i class="icon-lock"></i> Change Password</h2></div></div>
-    <div class="card-body">
-      <form class="space-y-4" @submit.prevent="$store.toasts.push({ title: 'Updated', text: 'Password changed.', type: 'success' })">
-        <div>
-          <label class="label" for="p-current">Current Password</label>
-          <input id="p-current" type="password" class="input" autocomplete="current-password" required>
-        </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label class="label" for="p-new">New Password</label>
-            <input id="p-new" type="password" class="input" autocomplete="new-password" required>
-          </div>
-          <div>
-            <label class="label" for="p-confirm">Confirm New Password</label>
-            <input id="p-confirm" type="password" class="input" autocomplete="new-password" required>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-outline">Update Password</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- Account information -->
-  <section class="card">
-    <div class="card-header"><div><h2 class="card-title">Account Information</h2></div></div>
-    <div class="card-body space-y-2">
-      <div class="flex items-center justify-between"><span class="text-muted">User ID</span><span class="font-mono text-xs">#1</span></div>
-      <div class="flex items-center justify-between"><span class="text-muted">Member Since</span><span class="font-mono text-xs">1 January 2027</span></div>
-      <div class="flex items-center justify-between"><span class="text-muted">Last Login</span><span class="font-mono text-xs">1/1/2027, 11:42:46 am</span></div>
-      <div class="flex items-center justify-between"><span class="text-muted">Timezone</span><span class="font-mono text-xs">Asia/Kolkata</span></div>
-    </div>
-  </section>
-  </div>
-
 </div>
+
 {% endblock %}

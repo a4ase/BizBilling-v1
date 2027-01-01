@@ -204,8 +204,8 @@
 <a href="{% url 'my_profile' %}" class="kv-nav-link">
     <i class="icon-user"></i>
     <span class="kv-nav-label">
-        <span class="block font-semibold">Super Admin</span>
-        <span class="block text-xs text-muted">super@aifms.com</span>
+        <span class="block font-semibold">{{ request.session.branch_name }}</span>
+        <span class="block text-xs text-muted">{{ request.session.branch_username }}</span>
     </span>
 </a>
             </div>
@@ -289,28 +289,31 @@
                     <!-- User menu -->
                     <div class="dropdown ms-1" x-data="{ open: false }" @click.outside="open = false"
                         @keydown.escape="open = false">
-                        <button type="button"
-                            class="flex items-center gap-2 rounded-full p-0.5 pe-2 hover:bg-surface-3 transition"
-                            @click="open = !open" :aria-expanded="open.toString()">
-                            <span class="avatar avatar-sm avatar-a">ED</span>
-                            <span class="hidden md:block text-sm font-medium">Elif Demir</span>
-                            <i class="icon-chevron-down text-xs text-muted hidden md:block"></i>
-                        </button>
-                        <div class="dropdown-menu is-end w-56" x-show="open" x-transition.origin.top.right=""
-                            x-cloak="">
-                            <div class="px-2.5 py-2">
-                                <div class="font-medium">Elif Demir</div>
-                                <div class="text-xs text-muted truncate">elif.demir@northwind.example</div>
+                        <div class="dropdown ms-1" x-data="{ open: false }" @click.outside="open = false"
+                            @keydown.escape="open = false">
+                            <button type="button"
+                                class="flex items-center gap-2 rounded-full p-0.5 pe-2 hover:bg-surface-3 transition"
+                                @click="open = !open" :aria-expanded="open.toString()">
+                                <span class="avatar avatar-sm avatar-a">BR</span>
+                                <span class="hidden md:block text-sm font-medium">{{ request.session.branch_name }}</span>
+                                <i class="icon-chevron-down text-xs text-muted hidden md:block"></i>
+                            </button>
+
+                            <div class="dropdown-menu is-end w-56" x-show="open" x-transition.origin.top.right="" x-cloak="">
+                                <div class="px-2.5 py-2">
+                                    <div class="font-medium">{{ request.session.branch_name }}</div>
+                                    <div class="text-xs text-muted truncate">{{ request.session.branch_username }}</div>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <a href="{% url 'my_profile' %}" class="dropdown-item"><i class="icon-user"></i>Profile</a>
+                                <a href="{% url 'settings_page' %}" class="dropdown-item"><i class="icon-settings"></i>Settings</a>
+                                <a href="{% url 'settings_page' %}#billing" class="dropdown-item"><i class="icon-credit-card"></i>Billing</a>
+                                <a href="{% url 'help_support' %}" class="dropdown-item"><i class="icon-life-buoy"></i>Support</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="{% url 'branch_logout' %}" class="dropdown-item is-danger">
+                                    <i class="icon-log-out"></i>Sign out
+                                </a>
                             </div>
-<div class="dropdown-divider"></div>
-<a href="{% url 'my_profile' %}" class="dropdown-item"><i class="icon-user"></i>Profile</a>
-<a href="{% url 'settings_page' %}" class="dropdown-item"><i class="icon-settings"></i>Settings</a>
-<a href="{% url 'settings_page' %}#billing" class="dropdown-item"><i class="icon-credit-card"></i>Billing</a>
-<a href="{% url 'help_support' %}" class="dropdown-item"><i class="icon-life-buoy"></i>Support</a>
-<div class="dropdown-divider"></div>
-<a href="#" class="dropdown-item is-danger">
-    <i class="icon-log-out"></i>Sign out
-</a>
                         </div>
                     </div>
                 </div>

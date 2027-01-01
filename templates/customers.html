@@ -3,6 +3,7 @@
 {% load static %}
 {% block content %}
 
+{{ rows|json_script:"customer-data" }}
 <div x-data="customersPage()">
     <div class="kv-page-head">
         <div>
@@ -18,132 +19,171 @@
         </button>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <div class="card card-body flex items-center gap-3">
-            <span class="ibox"><i class="icon-users"></i></span>
-            <div>
-                <div class="stat-label">Total Customers</div>
-                <div class="stat-value" x-text="rows.length"></div>
-            </div>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox"><i class="icon-users"></i></span>
+        <div>
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value">{{ total_customers }}</div>
         </div>
-        <div class="card card-body flex items-center gap-3">
-            <span class="ibox ibox-success"><i class="icon-user-check"></i></span>
-            <div>
-                <div class="stat-label">Active Customers</div>
-                <div class="stat-value" x-text="rows.filter(c => c.status === 'Active').length"></div>
-            </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-success"><i class="icon-user-check"></i></span>
+        <div>
+            <div class="stat-label">Active Customers</div>
+            <div class="stat-value">{{ active_customers }}</div>
         </div>
-        <div class="card card-body flex items-center gap-3">
-            <span class="ibox ibox-warning"><i class="icon-wallet"></i></span>
-            <div>
-                <div class="stat-label">Total Outstanding</div>
-                <div class="stat-value" x-text="money(rows.reduce((s,c) => s + c.outstanding, 0))"></div>
-            </div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-warning"><i class="icon-wallet"></i></span>
+        <div>
+            <div class="stat-label">Total Outstanding</div>
+            <div class="stat-value">₹{{ total_outstanding|floatformat:2 }}</div>
         </div>
-        <div class="card card-body flex items-center gap-3">
-            <span class="ibox ibox-info"><i class="icon-credit-card"></i></span>
-            <div>
-                <div class="stat-label">Credit Customers</div>
-                <div class="stat-value" x-text="rows.filter(c => c.outstanding > 0).length"></div>
+    </div>
+    <div class="card card-body flex items-center gap-3">
+        <span class="ibox ibox-info"><i class="icon-credit-card"></i></span>
+        <div>
+            <div class="stat-label">Credit Customers</div>
+            <div class="stat-value">{{ credit_customers }}</div>
+        </div>
+    </div>
+</div>
+
+
+<section class="card">
+    <div class="card-header flex-wrap">
+        <div class="flex flex-1 flex-wrap items-center gap-2">
+            <div class="input-group w-full sm:w-64">
+                <i class="icon-search input-icon"></i>
+                <input type="search" class="input input-sm" placeholder="Search by name, email, GST or city..." x-model="query" @input="page = 1">
             </div>
+            <div class="flex flex-wrap items-center gap-1">
+                <button type="button" class="btn btn-sm" :class="statusFilter === '' ? 'btn-primary' : 'btn-ghost'" @click="statusFilter = ''; page = 1">All</button>
+                <button type="button" class="btn btn-sm" :class="statusFilter === 'Active' ? 'btn-primary' : 'btn-ghost'" @click="statusFilter = 'Active'; page = 1">Active</button>
+                <button type="button" class="btn btn-sm" :class="statusFilter === 'Inactive' ? 'btn-primary' : 'btn-ghost'" @click="statusFilter = 'Inactive'; page = 1">Inactive</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" x-show="query || statusFilter" x-cloak @click="query = ''; statusFilter = ''; page = 1">
+                <i class="icon-x"></i> Reset
+            </button>
         </div>
     </div>
 
-    <section class="card">
-        <div class="card-header flex-wrap">
-            <div class="flex flex-1 flex-wrap items-center gap-2">
-                <div class="input-group w-full sm:w-72">
-                    <i class="icon-search input-icon"></i>
-                    <input type="search" class="input input-sm" placeholder="Search by name, email, GST or city..." x-model="query" @input="page = 1">
-                </div>
-                <div class="flex flex-wrap items-center gap-1">
-                    <button type="button" class="btn btn-sm" :class="statusFilter === '' ? 'btn-primary' : 'btn-ghost'" @click="statusFilter = ''; page = 1">All</button>
-                    <button type="button" class="btn btn-sm" :class="statusFilter === 'Active' ? 'btn-primary' : 'btn-ghost'" @click="statusFilter = 'Active'; page = 1">Active</button>
-                    <button type="button" class="btn btn-sm" :class="statusFilter === 'Inactive' ? 'btn-primary' : 'btn-ghost'" @click="statusFilter = 'Inactive'; page = 1">Inactive</button>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm" x-show="query || statusFilter" x-cloak @click="query = ''; statusFilter = ''; page = 1">
-                    <i class="icon-x"></i> Reset
-                </button>
-            </div>
-        </div>
-
-        <div class="table-wrap">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Customer</th>
-                        <th>Contact</th>
-                        <th>Location</th>
-                        <th>GST / PAN</th>
-                        <th class="text-end">Outstanding</th>
-                        <th>Credit</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-<template x-for="c in paged" :key="c.id">
-    <tr class="cursor-pointer" @click="window.location.href = `/customers/${c.id}/`">
-        <td>
-            <div class="flex items-center gap-3">
-                <span class="avatar" x-text="c.initials"></span>
-                <div class="min-w-0">
-                    <div class="font-medium" x-text="c.name"></div>
-                    <div class="text-xs text-muted" x-text="c.legalName"></div>
-                    <div class="text-xs text-muted" x-text="c.type"></div>
-                </div>
-            </div>
-        </td>
-        <td>
-            <div class="text-sm" x-text="c.email || '-'"></div>
-            <div class="text-xs text-muted" x-text="c.phone || '-'"></div>
-        </td>
-        <td class="text-muted" x-text="c.location || '-'"></td>
-        <td>
-            <div class="text-sm" x-text="c.gst || '-'"></div>
-            <div class="text-xs text-muted" x-text="c.pan || '-'"></div>
-        </td>
-        <td class="text-end tnum font-medium" :class="c.outstanding ? '' : 'text-success'" x-text="c.outstanding ? money(c.outstanding) : 'Clear'"></td>
-        <td class="whitespace-nowrap" x-text="c.credit"></td>
-        <td>
-            <span class="badge badge-dot" :class="c.status === 'Active' ? 'badge-success' : 'badge-danger'" x-text="c.status"></span>
-        </td>
-    </tr>
-</template>
-                    <tr x-show="!filtered.length" x-cloak>
-                        <td colspan="7">
-                            <div class="empty">
-                                <i class="icon-user-search text-3xl"></i>
-                                <p class="mt-2 font-medium text-fg">No customers found</p>
-                                <p class="text-sm">Try another search or reset the filters.</p>
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Location</th>
+                    <th>GST / PAN</th>
+                    <th class="text-end">Outstanding</th>
+                    <th>Credit</th>
+                    <th>Status</th>
+                    <th class="relative w-12"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="(c, i) in paged" :key="c.id">
+                    <tr class="cursor-pointer" @click="window.location.href = `/customers/${c.id}/`">
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <span class="avatar" x-text="c.initials"></span>
+                                <div class="min-w-0">
+                                    <div class="font-medium" x-text="c.name"></div>
+                                    <div class="truncate text-xs text-muted" x-text="c.legalName"></div>
+                                    <div class="text-xs text-muted" x-text="c.type"></div>
+                                </div>
                             </div>
                         </td>
+                        <td>
+                            <div class="text-sm" x-text="c.email || '-'"></div>
+                            <div class="text-xs text-muted" x-text="c.phone || '-'"></div>
+                        </td>
+                        <td class="text-muted" x-text="c.location || '-'"></td>
+                        <td>
+                            <div class="text-sm" x-text="c.gst || '-'"></div>
+                            <div class="text-xs text-muted" x-text="c.pan || '-'"></div>
+                        </td>
+                        <td class="text-end tnum font-medium" :class="c.outstanding ? '' : 'text-success'" x-text="c.outstanding ? money(c.outstanding) : 'Clear'"></td>
+                        <td class="whitespace-nowrap" x-text="c.credit"></td>
+                        <td>
+                            <span class="badge badge-dot" :class="c.status === 'Active' ? 'badge-success' : 'badge-danger'" x-text="c.status"></span>
+                        </td>
+<td @click.stop>
+    <div class="dropdown" x-data="{o:false}" @click.outside="o=false" @keydown.escape="o=false">
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Row actions" @click="o=!o; document.querySelectorAll('.dropdown-menu').forEach(m => { if(m !== $el.nextElementSibling) m.style.display='none' })" :aria-expanded="o.toString()">
+            <i class="icon-ellipsis"></i>
+        </button>
+        <div class="dropdown-menu is-end" :class="i > 12 && 'is-up'" x-show="o" x-transition x-cloak>
+            <a :href="`{% url 'customer_details' 0 %}`.replace('/0/', `/${c.id}/`)" class="dropdown-item"><i class="icon-eye"></i> View</a>
+            <a :href="`{% url 'edit_customer' 0 %}`.replace('/0/', `/${c.id}/`)" class="dropdown-item"><i class="icon-edit"></i> Edit</a>
+            <a :href="`{% url 'account_statement' 0 %}`.replace('/0/', `/${c.id}/`)" class="dropdown-item"><i class="icon-file-text"></i> Statement</a>
+            <div class="dropdown-divider"></div>
+<button type="button" class="dropdown-item is-danger" @click="deleteOpen = true; deleteId = c.id; deleteName = c.name; o = false">
+    <i class="icon-trash-2"></i> Delete
+</button>
+        </div>
+    </div>
+</td>
                     </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card-footer flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-            <span>Showing <strong class="text-fg tnum" x-text="from"></strong>–<strong class="text-fg tnum" x-text="to"></strong> of <strong class="text-fg tnum" x-text="filtered.length"></strong> customers</span>
-            <nav class="pagination" aria-label="Pagination">
-                <button type="button" class="page-link" :class="page === 1 && 'is-disabled'" :disabled="page === 1" @click="page--">
-                    <i class="icon-chevron-left"></i>
-                </button>
-                <template x-for="n in pages" :key="n">
-                    <button type="button" class="page-link" :class="page === n && 'is-active'" @click="page = n" x-text="n"></button>
                 </template>
-                <button type="button" class="page-link" :class="page === pages && 'is-disabled'" :disabled="page === pages" @click="page++">
-                    <i class="icon-chevron-right"></i>
-                </button>
-            </nav>
-        </div>
-    </section>
+                <tr x-show="!filtered.length" x-cloak>
+                    <td colspan="8">
+                        <div class="empty">
+                            <i class="icon-user-search text-3xl"></i>
+                            <p class="mt-2 font-medium text-fg">No customers found</p>
+                            <p class="text-sm">Try another search or reset the filters.</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
+    <div class="card-footer flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+        <span>
+            Showing <strong class="text-fg tnum" x-text="from"></strong>–<strong class="text-fg tnum" x-text="to"></strong> of
+            <strong class="text-fg tnum" x-text="filtered.length"></strong> customers
+        </span>
+        <nav class="pagination" aria-label="Pagination" x-show="filtered.length > perPage" x-cloak>
+            <button type="button" class="page-link" :class="page === 1 && 'is-disabled'" :disabled="page === 1" @click="page--">
+                <i class="icon-chevron-left"></i>
+            </button>
+            <template x-for="n in pages" :key="n">
+                <button type="button" class="page-link" :class="page === n && 'is-active'" @click="page = n" x-text="n"></button>
+            </template>
+            <button type="button" class="page-link" :class="page === pages && 'is-disabled'" :disabled="page === pages" @click="page++">
+                <i class="icon-chevron-right"></i>
+            </button>
+        </nav>
+    </div>
+</section>
+
+<div class="modal" x-show="deleteOpen" x-cloak @keydown.escape.window="deleteOpen = false">
+    <div class="modal-backdrop" x-show="deleteOpen" x-transition.opacity @click="deleteOpen = false"></div>
+    <div class="modal-panel modal-sm" role="alertdialog" aria-modal="true" x-show="deleteOpen" x-transition x-trap.noscroll="deleteOpen">
+        <div class="modal-body text-center">
+            <span class="ibox ibox-lg ibox-danger mx-auto"><i class="icon-triangle-alert"></i></span>
+            <h3 class="modal-title mt-4">Delete customer?</h3>
+            <p class="mt-1 text-muted">Are you sure you want to delete <strong x-text="deleteName"></strong>? This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer justify-center">
+            <button type="button" class="btn btn-secondary" @click="deleteOpen = false">Cancel</button>
+            <form method="POST" :action="`{% url 'delete_customer' 0 %}`.replace('/0/', `/${deleteId}/`)">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger"><i class="icon-trash-2"></i> Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
     <!-- Add Customer Modal -->
 <div class="modal" x-show="open" x-cloak @keydown.escape.window="open = false">
     <div class="modal-backdrop" x-show="open" x-transition.opacity @click="open = false"></div>
 
     <form class="modal-panel modal-lg" role="dialog" aria-modal="true" aria-labelledby="customer-title"
-        x-show="open" x-transition x-trap.noscroll="open" novalidate @submit.prevent="addCustomer()">
+    x-show="open" x-transition x-trap.noscroll="open" novalidate @submit.prevent="addCustomer($event.target)">
+    {% csrf_token %}
 
         <div class="modal-header">
             <h2 class="modal-title" id="customer-title">Add New Customer</h2>
@@ -163,7 +203,7 @@
                         <label class="btn btn-secondary btn-sm relative cursor-pointer">
                             <i class="icon-upload"></i> Upload photo
                             <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"
-                                @change="photo = $event.target.files[0]; $store.toasts.push({ title: 'Photo selected', text: 'Save changes to apply your new photo.', type: 'info' })">
+                                @change="photo = $event.target.files[0]; $store.toasts.push({title:'Photo selected',text:'Save changes to apply your new photo.',type:'info'})">
                         </label>
                         <button type="button" class="btn btn-ghost btn-sm" @click="photo = null">Remove</button>
                     </div>
@@ -325,64 +365,66 @@
 
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="open = false">Cancel</button>
-            <button type="submit" class="btn btn-primary">
-                <i class="icon-plus"></i> Add Customer
-            </button>
+<button type="submit" class="btn btn-primary" @click="open = true; err = false">
+    <i class="icon-user-plus"></i> Add Customer
+</button>
         </div>
     </form>
 </div>
 
 </div>
 
+
 <script>
 function customersPage() {
     return {
-        query: '', statusFilter: '', page: 1, perPage: 5,
+        query: '', statusFilter: '', page: 1, perPage: 15,
         open: false, err: false, photo: null,
+        deleteOpen: false, deleteId: null, deleteName: '',
         f: {
             name: '', company: '', contact: '', type: 'Company / Business', currency: 'INR',
             email: '', phone: '', mobile: '', website: '', gstin: '', pan: '',
             address: '', country: 'India', state: '', city: '', pincode: '',
-            creditDays: 30, creditLimit: '0.00', paymentTerms: 'None', notes: '',photo: null,
+            creditDays: 30, creditLimit: '0.00', paymentTerms: 'None', notes: '', photo: null,
         },
-        rows: [
-            {id:1,initials:'RI',name:'Reliance Industries Ltd',legalName:'Reliance Industries Limited',type:'Company',email:'accounts@reliance.com',phone:'022-22780000',location:'Mumbai, Maharashtra, India',gst:'27AAACR5055K1ZP',pan:'AAACR5055K',outstanding:185000,credit:'Net 45d',status:'Active'},
-            {id:2,initials:'TC',name:'Tata Consultancy Services',legalName:'TCS Limited',type:'Company',email:'billing@tcs.com',phone:'022-67789999',location:'Mumbai, Maharashtra, India',gst:'27AAACT2727Q1ZW',pan:'AAACT2727Q',outstanding:320000,credit:'Net 30d',status:'Active'},
-            {id:3,initials:'IL',name:'Infosys Limited',legalName:'Infosys Ltd',type:'Company',email:'finance@infosys.com',phone:'080-28520261',location:'Bangalore, Karnataka, India',gst:'29AABCI1681B1ZN',pan:'AABCI1681B',outstanding:95000,credit:'Net 30d',status:'Active'},
-            {id:4,initials:'WL',name:'Wipro Limited',legalName:'Wipro Ltd',type:'Company',email:'accounts@wipro.com',phone:'080-28440011',location:'Bangalore, Karnataka, India',gst:'29AAACW0456F1ZK',pan:'AAACW0456F',outstanding:0,credit:'Net 45d',status:'Active'},
-            {id:5,initials:'HB',name:'HDFC Bank Limited',legalName:'HDFC Bank Ltd',type:'Company',email:'vendor@hdfcbank.com',phone:'022-67606161',location:'Mumbai, Maharashtra, India',gst:'27AAAAH0148L1ZX',pan:'AAAAH0148L',outstanding:750000,credit:'Net 15d',status:'Active'},
-            {id:6,initials:'M&',name:'Mahindra & Mahindra',legalName:'M&M Limited',type:'Company',email:'payments@mahindra.com',phone:'022-24901441',location:'Mumbai, Maharashtra, India',gst:'27AABCM1852P1ZL',pan:'AABCM1852P',outstanding:210000,credit:'Net 30d',status:'Active'},
-            {id:7,initials:'RK',name:'Rajesh Kumar Sharma',legalName:'Rajesh Kumar Sharma',type:'Individual',email:'rajesh.sharma@gmail.com',phone:'9876543210',location:'Delhi, Delhi, India',gst:'BCPPS1234D',pan:'BCPPS1234D',outstanding:12500,credit:'Net 30d',status:'Active'},
-            {id:8,initials:'PE',name:'Priya Enterprises',legalName:'Priya Trading Co.',type:'Company',email:'priya@priyaent.com',phone:'9988776655',location:'Gurugram, Haryana, India',gst:'06AABCP3456K1ZQ',pan:'AABCP3456K',outstanding:45000,credit:'Net 30d',status:'Active'}
-        ],
-        addCustomer() {
+        rows: [],
+init() {
+    const el = document.getElementById('customer-data');
+    this.rows = el ? JSON.parse(el.textContent) : [];
+},
+
+        async addCustomer() {
             if (!this.f.name.trim() || (this.f.email && !/^\S+@\S+\.\S+$/.test(this.f.email))) {
                 this.err = true;
                 return;
             }
-            let name = this.f.name.trim();
-            this.rows.unshift({
-                id: Date.now(),
-                initials: name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase(),
-                name, legalName: this.f.company.trim() || name,
-                type: this.f.type === 'Individual' ? 'Individual' : 'Company',
-                email: this.f.email.trim(), phone: this.f.phone || this.f.mobile,
-                location: [this.f.city, this.f.state, this.f.country].filter(Boolean).join(', '),
-                gst: this.f.gstin, pan: this.f.pan, outstanding: 0,
-                credit: this.f.paymentTerms === 'None' ? 'Net ' + this.f.creditDays + 'd' : this.f.paymentTerms,
-                status: 'Active'
-            });
-            this.page = 1; this.query = ''; this.statusFilter = '';
-            this.open = false; this.err = false;
-            this.$store.toasts.push({title:'Customer added',text:name + ' was added successfully.',type:'success'});
-            this.f = {
-                name:'', company:'', contact:'', type:'Company / Business', currency:'INR',
-                email:'', phone:'', mobile:'', website:'', gstin:'', pan:'',
-                address:'', country:'India', state:'', city:'', pincode:'',
-                creditDays:30, creditLimit:'0.00', paymentTerms:'None', notes:''
-            };
-            this.photo = null;
+
+            const data = new FormData();
+            Object.entries(this.f).forEach(([key, value]) => data.append(key, value ?? ''));
+            if (this.photo) data.append('photo', this.photo);
+
+            try {
+                const response = await fetch("{% url 'add_customer' %}", {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value},
+                    body: data
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) throw new Error(result.message);
+
+                this.open = false;
+                this.err = false;
+                this.query = '';
+                this.statusFilter = '';
+                this.page = 1;
+                this.$store.toasts.push({title: 'Customer added', text: result.message, type: 'success'});
+                window.location.reload();
+            } catch (error) {
+                this.$store.toasts.push({title: 'Error', text: error.message || 'Unable to save customer.', type: 'error'});
+            }
         },
+
         get filtered() {
             let q = this.query.toLowerCase();
             return this.rows.filter(c =>
@@ -398,5 +440,6 @@ function customersPage() {
     };
 }
 </script>
+
 
 {% endblock %}

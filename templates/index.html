@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 {% load static %}
 <html lang="en" dir="ltr" data-accent="cobalt" data-sidebar="light" data-sidebar-state="full" data-width="fluid">
@@ -5,15 +6,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in — Kuvio Admin</title>
-    <meta name="description" content="Kuvio is a clean, fast Tailwind CSS admin and dashboard template.">
+    <title>Branch Login — AIFMS</title>
     <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
     <script>
         (function () {
             var d = { theme: 'light', accent: 'cobalt', sidebar: 'light', rail: false, width: 'fluid', dir: 'ltr' }, s = d;
             try { s = Object.assign({}, d, JSON.parse(localStorage.getItem('kuvio-settings') || '{}')); } catch (e) { }
-            // Demo helper: ?theme=dark&accent=violet&sidebar=dark&dir=rtl overrides saved settings
             new URLSearchParams(location.search).forEach(function (v, k) { if (k in d) s[k] = v === 'true' ? true : v === 'false' ? false : v; });
             var el = document.documentElement;
             var dark = s.theme === 'dark' || (s.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -26,13 +25,11 @@
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 
-<body x-data="" class="min-h-screen">
+<body x-data="{ show: false }" class="min-h-screen">
     <main class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div class="kv-pattern kv-pattern-fade absolute inset-0"></div>
-            <div
-                class="absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(50%_70%_at_50%_0%,color-mix(in_srgb,var(--kv-primary)_14%,transparent),transparent)]">
-            </div>
+            <div class="absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(50%_70%_at_50%_0%,color-mix(in_srgb,var(--kv-primary)_14%,transparent),transparent)]"></div>
         </div>
 
         <button type="button" class="btn btn-secondary btn-icon fixed top-4 end-4 z-20 rounded-full"
@@ -41,63 +38,63 @@
         </button>
 
         <div class="relative w-full max-w-[26rem]">
-            <a href="index.html" class="mb-8 flex justify-center" aria-label="Kuvio home"><span
-                    class="inline-flex items-center gap-2.5 font-semibold text-[1.0625rem] tracking-tight">
-                    <span class="kv-brand-mark"
-                        aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Kuvio</span></span>
+            <a href="{% url 'index' %}" class="mb-8 flex justify-center" aria-label="Home">
+                <span class="inline-flex items-center gap-2.5 font-semibold text-[1.0625rem] tracking-tight">
+                    <span class="kv-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <span>AIFMS</span>
+                </span>
             </a>
+
             <div class="card shadow-pop">
-                <form class="card-body p-6 sm:p-8" x-data="loginForm()" @submit.prevent="submit()" novalidate="">
+                <form method="POST" action="{% url 'branch_login' %}" class="card-body p-6 sm:p-8" novalidate>
+                    {% csrf_token %}
+
                     <div class="text-center">
                         <h1 class="text-xl font-semibold tracking-tight">Welcome back</h1>
-                        <p class="mt-1 text-muted">Sign in to your Kuvio workspace.</p>
+                        <p class="mt-1 text-muted">Sign in to your branch account.</p>
                     </div>
 
                     <div class="mt-6 space-y-4">
+                        {% if error %}
+                        <p class="hint hint-error">{{ error }}</p>
+                        {% endif %}
+
                         <div>
-                            <label class="label" for="email">Email</label>
+                            <label class="label" for="username">Username</label>
                             <div class="input-group">
-                                <i class="icon-mail input-icon"></i>
-                                <input id="email" type="email" class="input" placeholder="you@company.com">
+                                <i class="icon-user input-icon"></i>
+                                <input id="username" name="username" type="text" class="input"
+                                    placeholder="Enter your username" required>
                             </div>
-                            <p class="hint hint-error" x-show="errors.email" x-text="errors.email" x-cloak=""></p>
                         </div>
+
                         <div>
                             <div class="flex items-center justify-between">
                                 <label class="label" for="password">Password</label>
-                                <a href="auth-forgot.html"
-                                    class="mb-1.5 text-[0.8125rem] font-medium text-primary hover:underline">Forgot
-                                    password?</a>
                             </div>
                             <div class="input-group">
                                 <i class="icon-lock input-icon"></i>
-                                <input id="password" :type="show ? 'text' : 'password'" class="input pe-10"
-                                    placeholder="Enter your password">
-                                <button type="button" class="input-suffix btn btn-ghost btn-icon btn-sm"> </button>
+                                <input id="password" name="password" :type="show ? 'text' : 'password'"
+                                    class="input pe-10" placeholder="Enter your password" required>
+                                <button type="button" class="input-suffix btn btn-ghost btn-icon btn-sm"
+                                    @click="show = !show" aria-label="Toggle password visibility">
+                                    <i :class="show ? 'icon-eye-off' : 'icon-eye'"></i>
+                                </button>
                             </div>
-                            <p class="hint hint-error" x-show="errors.password" x-text="errors.password" x-cloak=""></p>
                         </div>
-                
-                        <a href="{% url 'dashboard' %}" type="submit" class="btn btn-primary btn-lg w-full" :disabled="loading">
-                            <span x-show="loading" class="spinner" x-cloak=""></span><span>Sign in</span>
-                        </a>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-full">
+                            Sign in
+                        </button>
                     </div>
-
-
                 </form>
             </div>
-
-
         </div>
     </main>
-    <!-- Core scripts -->
+
     <script src="{% static 'js/app.js' %}"></script>
-    <script defer="" src="{% static 'js/collapse.min.js' %}"></script>
-    <script defer="" src="{% static 'js/focus.min.js' %}"></script>
-    <script defer="" src="{% static 'js/alpine.min.js' %}"></script>
-    <script src="{% static 'js/auth-common.js' %}"></script>
-    <script src="{% static 'js/auth-login.js' %}"></script>
-
+    <script defer src="{% static 'js/collapse.min.js' %}"></script>
+    <script defer src="{% static 'js/focus.min.js' %}"></script>
+    <script defer src="{% static 'js/alpine.min.js' %}"></script>
 </body>
-
 </html>

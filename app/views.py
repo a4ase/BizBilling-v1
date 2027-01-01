@@ -1,12 +1,53 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth.hashers import check_password, make_password
+from .models import *
+from django.contrib import messages
+from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 
 def index(request):
     saved_message = request.session.pop('saved_message', None)
-    return render(request,'index.html',{'saved_message':saved_message})
+    return render(request, 'index.html', {'saved_message': saved_message})
+
+
+def branch_login(request):
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+
+        try:
+            branch = Branch_db.objects.get(username=username, status='active')
+            if check_password(password, branch.password):
+                request.session['branch_id'] = branch.id
+                request.session['branch_name'] = branch.branch_name
+                request.session['branch_code'] = branch.branch_code
+                request.session['branch_username'] = branch.username
+                return redirect('dashboard')
+        except Branch_db.DoesNotExist:
+            pass
+
+        return render(request, 'index.html', {'error': 'Invalid username or password.'})
+
+    return redirect('index')
+
+def branch_logout(request):
+    request.session.flush()
+    return redirect('index')
 
 def dashboard(request):
+    if not request.session.get('branch_id'):
+        return redirect('index')
+
     saved_message = request.session.pop('saved_message', None)
-    return render(request,'dashboard.html',{'saved_message':saved_message})
+    return render(request, 'dashboard.html', {'saved_message': saved_message})
+
+def dashboard(request):
+    if not request.session.get('branch_id'):
+        return redirect('index')
+
+    saved_message = request.session.pop('saved_message', None)
+    return render(request, 'dashboard.html', {'saved_message': saved_message})
 
 def accounts(request):
     saved_message = request.session.pop('saved_message', None)
@@ -144,17 +185,117 @@ def banking_transfers(request):
     return render(request, 'banking_transfers.html', {'saved_message': saved_message})
 
 def customers(request):
+    branch_id = request.session.get('branch_id')
+    if not branch_id:
+        return redirect('index')
     saved_message = request.session.pop('saved_message', None)
-    return render(request, 'customers.html', {'saved_message': saved_message})
-def customer_details(request, customer_id):
-    saved_message = request.session.pop('saved_message', None)
-    return render(request, 'customer_details.html', {
-        'saved_message': saved_message,
-        'customer_id': customer_id,
-        'account_id': customer_id
+    customers = Customer_db.objects.filter(branch_id=branch_id)
+    rows = [{
+        'id': c.id, 'initials': ''.join(w[0] for w in c.name.split()[:2]).upper(),
+        'name': c.name, 'legalName': c.company or c.name,
+        'type': c.get_customer_type_display(), 'email': c.email, 'phone': c.phone or c.mobile,
+        'location': ', '.join(filter(None, [c.city, c.state, c.country])),
+        'gst': c.gstin, 'pan': c.pan, 'outstanding': 0,
+        'credit': c.payment_terms if c.payment_terms != 'None' else f'Net {c.credit_days}d',
+        'status': c.status.title()
+    } for c in customers]
+    return render(request, 'customers.html', {
+        'saved_message': saved_message, 'rows': rows,
+        'total_customers': len(rows),
+        'active_customers': sum(c['status'] == 'Active' for c in rows),
+        'credit_customers': sum(c['credit'] != 'Net 0d' for c in rows),
+        'total_outstanding': 0
     })
+
+
+@require_POST
+def add_customer(request):
+    branch_id = request.session.get('branch_id')
+    if not branch_id:
+        return JsonResponse({'success': False, 'message': 'Please login again.'}, status=401)
+
+    data = request.POST
+    name = data.get('name', '').strip()
+    email = data.get('email', '').strip()
+    photo = request.FILES.get('photo')
+
+    if not name or (email and '@' not in email):
+        return JsonResponse({'success': False, 'message': 'Enter a valid name and email.'}, status=400)
+    if photo and (photo.size > 2 * 1024 * 1024 or photo.content_type not in ['image/jpeg', 'image/png', 'image/webp']):
+        return JsonResponse({'success': False, 'message': 'Photo must be JPG, PNG or WebP under 2 MB.'}, status=400)
+
+    customer = Customer_db.objects.create(
+        branch_id=branch_id, name=name,
+        company=data.get('company', '').strip(),
+        contact=data.get('contact', '').strip(),
+        customer_type='individual' if data.get('type') == 'Individual' else 'company',
+        currency=data.get('currency', 'INR'), email=email,
+        phone=data.get('phone', '').strip(), mobile=data.get('mobile', '').strip(),
+        website=data.get('website', '').strip(), gstin=data.get('gstin', '').strip(),
+        pan=data.get('pan', '').strip(), address=data.get('address', '').strip(),
+        country=data.get('country', 'India'), state=data.get('state', ''),
+        city=data.get('city', '').strip(), pincode=data.get('pincode', '').strip(),
+        credit_days=int(data.get('creditDays') or 0),
+        credit_limit=data.get('creditLimit') or 0,
+        payment_terms=data.get('paymentTerms', 'None'),
+        notes=data.get('notes', ''), photo=photo
+    )
+    return JsonResponse({'success': True, 'message': 'Customer added successfully.', 'id': customer.id})
+
+def customer_details(request, customer_id):
+    branch_id = request.session.get('branch_id')
+    if not branch_id:
+        return redirect('index')
+
+    customer = get_object_or_404(Customer_db, id=customer_id, branch_id=branch_id)
+    return render(request, 'customer_details.html', {'customer': customer, 'customer_id': customer.id, 'account_id': customer.id})
+
 def edit_customer(request, customer_id):
-    return render(request, 'edit_customer.html', {'customer_id': customer_id})
+    branch_id = request.session.get('branch_id')
+    if not branch_id:
+        return redirect('index')
+
+    customer = get_object_or_404(Customer_db, id=customer_id, branch_id=branch_id)
+
+    if request.method == 'POST':
+        customer.name = request.POST.get('name', '').strip()
+        customer.company = request.POST.get('company', '').strip()
+        customer.contact = request.POST.get('contact', '').strip()
+        customer.customer_type = request.POST.get('customer_type', 'company')
+        customer.status = request.POST.get('status', 'active')
+        customer.email = request.POST.get('email', '').strip()
+        customer.phone = request.POST.get('phone', '').strip()
+        customer.mobile = request.POST.get('mobile', '').strip()
+        customer.website = request.POST.get('website', '').strip()
+        customer.gstin = request.POST.get('gstin', '').strip()
+        customer.pan = request.POST.get('pan', '').strip()
+        customer.address = request.POST.get('address', '').strip()
+        customer.country = request.POST.get('country', 'India')
+        customer.state = request.POST.get('state', '')
+        customer.city = request.POST.get('city', '').strip()
+        customer.pincode = request.POST.get('pincode', '').strip()
+        customer.currency = request.POST.get('currency', 'INR')
+        customer.payment_terms = request.POST.get('payment_terms', 'None')
+        customer.credit_days = int(request.POST.get('credit_days') or 0)
+        customer.credit_limit = request.POST.get('credit_limit') or 0
+        customer.notes = request.POST.get('notes', '').strip()
+        if request.FILES.get('photo'):
+            customer.photo = request.FILES['photo']
+        customer.save()
+        request.session['saved_message'] = 'Customer updated successfully.'
+        return redirect('customer_details', customer_id=customer.id)
+
+    return render(request, 'edit_customer.html', {'customer': customer, 'customer_id': customer.id})
+
+@require_POST
+def delete_customer(request, customer_id):
+    branch_id = request.session.get('branch_id')
+    if not branch_id:
+        return redirect('index')
+    customer = get_object_or_404(Customer_db, id=customer_id, branch_id=branch_id)
+    customer.delete()
+    request.session['saved_message'] = 'Customer deleted successfully.'
+    return redirect('customers')
 
 def customer_outstanding(request):
     saved_message = request.session.pop('saved_message', None)
@@ -273,7 +414,37 @@ def companies(request):
     return render(request, 'companies.html')
 
 def my_profile(request):
-    return render(request, 'my_profile.html')
+    branch_id = request.session.get('branch_id')
+    if not branch_id:
+        return redirect('index')
+
+    branch = Branch_db.objects.get(id=branch_id)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'update_profile':
+            branch.branch_name = request.POST.get('branch_name', '').strip()
+            branch.save()
+            request.session['branch_name'] = branch.branch_name
+            messages.success(request, 'Profile updated successfully.')
+
+        elif action == 'change_password':
+            current, new, confirm = (request.POST.get(k, '') for k in ('current_password', 'new_password', 'confirm_password'))
+            if not check_password(current, branch.password):
+                messages.error(request, 'Current password is incorrect.')
+            elif len(new) < 8:
+                messages.error(request, 'Password must contain at least 8 characters.')
+            elif new != confirm:
+                messages.error(request, 'New passwords do not match.')
+            else:
+                branch.password = make_password(new)
+                branch.save()
+                messages.success(request, 'Password changed successfully.')
+
+        return redirect('my_profile')
+
+    return render(request, 'my_profile.html', {'branch': branch})
 
 def help_support(request):
     return render(request, 'help_support.html')

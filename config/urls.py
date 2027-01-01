@@ -5,7 +5,10 @@ from app import views as app_views
 urlpatterns = [
     path('admin/', admin.site.urls), 
     path('', app_views.index, name='index'),
+    path('branch-login/', app_views.branch_login, name='branch_login'),
+    path('branch-logout/', app_views.branch_logout, name='branch_logout'),
     path('dashboard', app_views.dashboard, name='dashboard'),
+
 
     path('accounting/accounts', app_views.accounts, name='accounts'),
     path('accounting/accounts/<int:account_id>', app_views.account_detail, name='account_detail'),
@@ -42,8 +45,10 @@ urlpatterns = [
     path('banking/transfers', app_views.banking_transfers, name='banking_transfers'),
 
     path('customers/', app_views.customers, name='customers'),
+    path('customers/add/', app_views.add_customer, name='add_customer'),
     path('customers/<int:customer_id>/', app_views.customer_details, name='customer_details'),
     path('customers/<int:customer_id>/edit/', app_views.edit_customer, name='edit_customer'),
+    path('customers/<int:customer_id>/delete/', app_views.delete_customer, name='delete_customer'),
     path('customers/outstanding/', app_views.customer_outstanding, name='customer_outstanding'),
 
     path('vendors', app_views.vendors, name='vendors'),
