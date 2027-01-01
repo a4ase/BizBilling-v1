@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">My Profile</span>
+        </nav>
+        <h1 class="kv-page-title">My Profile</h1>
+        <p class="kv-page-desc">Manage your account information</p>
+    </div>
+</div>
+<div class="grid items-start gap-4 lg:grid-cols-2">
+
+  <!-- Left column -->
+  <div class="space-y-4">
+
+  <!-- Profile header -->
+  <section class="card">
+    <div class="card-body flex items-center gap-4">
+      <div class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary-soft-fg">SA</div>
+      <div>
+        <h2 class="card-title">Super Admin</h2>
+        <div class="mt-1 flex items-center gap-2 text-xs text-muted"><i class="icon-mail"></i>super@aifms.com</div>
+        <div class="mt-1 flex items-center gap-2 text-xs text-muted"><i class="icon-building-2"></i>AI Financial Services Ltd</div>
+        <div class="mt-1 flex items-center gap-2 text-xs text-muted"><i class="icon-shield"></i><span class="badge badge-primary">Super Admin</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Personal information -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title">Personal Information</h2></div></div>
+    <div class="card-body">
+      <form class="space-y-4" @submit.prevent="$store.toasts.push({ title: 'Saved', text: 'Profile updated.', type: 'success' })">
+        <div>
+          <label class="label" for="p-name"><i class="icon-user"></i> Full Name *</label>
+          <input id="p-name" type="text" class="input" value="Super Admin" required>
+        </div>
+        <div>
+          <label class="label" for="p-email"><i class="icon-mail"></i> Email</label>
+          <input id="p-email" type="email" class="input" value="super@aifms.com" disabled>
+          <p class="mt-1 text-xs text-muted">Email cannot be changed here. Contact your administrator.</p>
+        </div>
+        <div>
+          <label class="label" for="p-phone"><i class="icon-phone"></i> Phone</label>
+          <input id="p-phone" type="tel" class="input" placeholder="+91 98765 43210">
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- Right column -->
+  <div class="space-y-4">
+
+  <!-- Change password -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title"><i class="icon-lock"></i> Change Password</h2></div></div>
+    <div class="card-body">
+      <form class="space-y-4" @submit.prevent="$store.toasts.push({ title: 'Updated', text: 'Password changed.', type: 'success' })">
+        <div>
+          <label class="label" for="p-current">Current Password</label>
+          <input id="p-current" type="password" class="input" autocomplete="current-password" required>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="p-new">New Password</label>
+            <input id="p-new" type="password" class="input" autocomplete="new-password" required>
+          </div>
+          <div>
+            <label class="label" for="p-confirm">Confirm New Password</label>
+            <input id="p-confirm" type="password" class="input" autocomplete="new-password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-outline">Update Password</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Account information -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title">Account Information</h2></div></div>
+    <div class="card-body space-y-2">
+      <div class="flex items-center justify-between"><span class="text-muted">User ID</span><span class="font-mono text-xs">#1</span></div>
+      <div class="flex items-center justify-between"><span class="text-muted">Member Since</span><span class="font-mono text-xs">1 January 2027</span></div>
+      <div class="flex items-center justify-between"><span class="text-muted">Last Login</span><span class="font-mono text-xs">1/1/2027, 11:42:46 am</span></div>
+      <div class="flex items-center justify-between"><span class="text-muted">Timezone</span><span class="font-mono text-xs">Asia/Kolkata</span></div>
+    </div>
+  </section>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="kv-page-head">
+    <div>
+        <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Home</a>
+            <span aria-current="page">Help & Support</span>
+        </nav>
+        <h1 class="kv-page-title">Help & Support</h1>
+        <p class="kv-page-desc">Find answers, get help and contact our support team</p>
+    </div>
+</div>
+<div class="grid gap-4 lg:grid-cols-3">
+  <div class="space-y-4 lg:col-span-2">
+
+  <!-- Quick navigation -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title">Quick Navigation</h2></div></div>
+    <div class="card-body">
+      <div class="grid gap-3 sm:grid-cols-3">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 rounded-card border border-line p-4 transition-colors hover:bg-surface-2">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"><i class="icon-zap"></i></span>
+          <span><span class="block font-semibold">Dashboard</span><span class="block text-xs text-muted">Overview &amp; KPIs</span></span>
+        </a>
+        <a href="{% url 'vendors' %}" class="flex items-center gap-3 rounded-card border border-line p-4 transition-colors hover:bg-surface-2">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"><i class="icon-truck"></i></span>
+            <span><span class="block font-semibold">Vendors</span><span class="block text-xs text-muted">Supplier management</span></span>
+        </a>
+        <a href="{% url 'sales_invoices' %}" class="flex items-center gap-3 rounded-card border border-line p-4 transition-colors hover:bg-surface-2">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"><i class="icon-file-text"></i></span>
+          <span><span class="block font-semibold">Invoices</span><span class="block text-xs text-muted">Sales &amp; purchases</span></span>
+        </a>
+        <a href="{% url 'reports' %}" class="flex items-center gap-3 rounded-card border border-line p-4 transition-colors hover:bg-surface-2">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"><i class="icon-chart-column"></i></span>
+          <span><span class="block font-semibold">Reports</span><span class="block text-xs text-muted">Financial statements</span></span>
+        </a>
+        <a href="{% url 'ai_page' %}" class="flex items-center gap-3 rounded-card border border-line p-4 transition-colors hover:bg-surface-2">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"><i class="icon-bot"></i></span>
+          <span><span class="block font-semibold">AI Assistant</span><span class="block text-xs text-muted">Ask anything</span></span>
+        </a>
+        <a href="{% url 'settings_page' %}" class="flex items-center gap-3 rounded-card border border-line p-4 transition-colors hover:bg-surface-2">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"><i class="icon-settings"></i></span>
+          <span><span class="block font-semibold">Settings</span><span class="block text-xs text-muted">Company config</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Getting started -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title"><i class="icon-zap text-primary"></i> Getting Started</h2></div></div>
+    <div class="card-body">
+      <div class="divide-y divide-line" x-data="{ active: 0 }">
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 1 ? 0 : 1" :aria-expanded="(active === 1).toString()">
+            How do I set up my company?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 1 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 1" x-collapse><p class="pb-4 text-muted">Go to Settings → Company tab and fill in your company name, GST number, PAN, address, and financial year settings. Click "Save Settings" when done.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 2 ? 0 : 2" :aria-expanded="(active === 2).toString()">
+            How do I invite team members?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 2 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 2" x-collapse><p class="pb-4 text-muted">Navigate to Settings → Users &amp; Roles. Click "Add User", enter their email and assign a role. They will receive an email with login credentials.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 3 ? 0 : 3" :aria-expanded="(active === 3).toString()">
+            What roles are available?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 3 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 3" x-collapse><p class="pb-4 text-muted">Munim AI includes 12 pre-built roles: Super Admin, Company Owner, Admin, Finance Manager, Accountant, Auditor, HR Manager, Branch Manager, Tax Consultant, Employee, Vendor, and Customer. Each role has specific permissions.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accounting & invoicing -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title"><i class="icon-file-text text-primary"></i> Accounting &amp; Invoicing</h2></div></div>
+    <div class="card-body">
+      <div class="divide-y divide-line" x-data="{ active: 0 }">
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 1 ? 0 : 1" :aria-expanded="(active === 1).toString()">
+            How do I create a sales invoice?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 1 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 1" x-collapse><p class="pb-4 text-muted">Go to Invoicing → Sales Invoices → New Invoice. Select a customer, add line items, apply GST/TDS if applicable, and click Save. You can preview a PDF before sending.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 2 ? 0 : 2" :aria-expanded="(active === 2).toString()">
+            How do I record a journal entry?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 2 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 2" x-collapse><p class="pb-4 text-muted">Navigate to Accounting → Journal Entries → New Entry. Add debit and credit lines ensuring they balance to zero, then post the entry.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 3 ? 0 : 3" :aria-expanded="(active === 3).toString()">
+            How does GST calculation work?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 3 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 3" x-collapse><p class="pb-4 text-muted">GST is automatically calculated on invoice line items based on the tax rate you set per item. CGST + SGST are applied for intra-state, IGST for inter-state transactions.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payroll &amp; HR -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title"><i class="icon-users text-primary"></i> Payroll &amp; HR</h2></div></div>
+    <div class="card-body">
+      <div class="divide-y divide-line" x-data="{ active: 0 }">
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 1 ? 0 : 1" :aria-expanded="(active === 1).toString()">
+            How do I process monthly payroll?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 1 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 1" x-collapse><p class="pb-4 text-muted">Go to Payroll &amp; HR → Process Payroll. Select the month, verify attendance and leave deductions, review salary breakdowns, and click "Run Payroll". Payslips are generated automatically.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 2 ? 0 : 2" :aria-expanded="(active === 2).toString()">
+            How do I add an employee?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 2 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 2" x-collapse><p class="pb-4 text-muted">Navigate to Payroll &amp; HR → Employees → Add Employee. Fill in the 9-tab employee dossier including personal details, documents, education, experience, and banking info.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 3 ? 0 : 3" :aria-expanded="(active === 3).toString()">
+            How do leave allocations work?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 3 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 3" x-collapse><p class="pb-4 text-muted">Set leave types under Leave Types, then allocate days per employee under Leave Allocations. Employees can apply for leave which goes through an approval workflow.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reports &amp; AI -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title"><i class="icon-chart-column text-primary"></i> Reports &amp; AI</h2></div></div>
+    <div class="card-body">
+      <div class="divide-y divide-line" x-data="{ active: 0 }">
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 1 ? 0 : 1" :aria-expanded="(active === 1).toString()">
+            What financial reports are available?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 1 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 1" x-collapse><p class="pb-4 text-muted">Munim AI generates Profit &amp; Loss, Balance Sheet, Cash Flow statements, Trial Balance, and General Ledger reports. All can be exported to Excel.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 2 ? 0 : 2" :aria-expanded="(active === 2).toString()">
+            How does the AI Assistant work?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 2 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 2" x-collapse><p class="pb-4 text-muted">The AI Assistant (powered by OpenAI) can answer questions about your financial data, generate forecasts, detect anomalies, and help with analysis. Requires an OpenAI API key in settings.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 3 ? 0 : 3" :aria-expanded="(active === 3).toString()">
+            Can I export data to Excel?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 3 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 3" x-collapse><p class="pb-4 text-muted">Yes. Most report pages have an "Export" button that downloads data as an Excel (.xlsx) file. Available for P&amp;L, Balance Sheet, Cash Flow, and payroll reports.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security &amp; Access -->
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title"><i class="icon-shield text-primary"></i> Security &amp; Access</h2></div></div>
+    <div class="card-body">
+      <div class="divide-y divide-line" x-data="{ active: 0 }">
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 1 ? 0 : 1" :aria-expanded="(active === 1).toString()">
+            How do I change my password?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 1 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 1" x-collapse><p class="pb-4 text-muted">Go to your Profile (click your name in the top right) and use the "Change Password" section. Enter your current password and set a new one.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 2 ? 0 : 2" :aria-expanded="(active === 2).toString()">
+            How do I manage role permissions?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 2 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 2" x-collapse><p class="pb-4 text-muted">Go to Settings → Permissions. You can view and modify which permissions each role has. Changes take effect immediately on the next page load.</p></div>
+        </div>
+        <div>
+          <button type="button" class="flex w-full items-center justify-between gap-3 py-3 text-start font-medium" @click="active = active === 3 ? 0 : 3" :aria-expanded="(active === 3).toString()">
+            Is data isolated between companies?<i class="icon-chevron-down shrink-0 text-muted transition-transform duration-200" :class="active === 3 && 'rotate-180'"></i>
+          </button>
+          <div x-show="active === 3" x-collapse><p class="pb-4 text-muted">Yes. Munim AI is multi-tenant — all financial data, employees, and settings are scoped to the company. Users can only see data belonging to their assigned company.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Still need help -->
+  <section class="card">
+    <div class="card-body flex flex-col gap-4 sm:flex-row sm:items-center">
+      <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i class="icon-message-square"></i></span>
+      <div class="flex-1">
+        <h3 class="font-semibold">Still need help?</h3>
+        <p class="mt-1 text-muted">Check the project README or open an issue on GitHub for bug reports and feature requests.</p>
+      </div>
+      <a href="#" class="btn btn-link"><i class="icon-mail"></i> Contact Support</a>
+    </div>
+  </section>
+
+  </div>
+</div>
+{% endblock %}

@@ -90,4 +90,7 @@ urlpatterns = [
     path('approvals/', app_views.approvals, name='approvals'),
     path('companies/', app_views.companies, name='companies'),
 
+    path('profile/', app_views.my_profile, name='my_profile'),
+    path('help/', app_views.help_support, name='help_support'),
+
 ]

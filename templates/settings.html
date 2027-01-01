@@ -14,7 +14,7 @@
 </div>
 
 
-<div x-data="{ tab: 'company' }">
+<div x-data="{ tab: 'company' }" x-init="if (window.location.hash === '#billing') tab = 'billing'">
     <div class="tabs-pill" role="tablist">
         <button type="button" role="tab" class="tab" :class="tab === 'company' && 'is-active'" @click="tab = 'company'"><i class="icon-building"></i>Company</button>
         <button type="button" role="tab" class="tab" :class="tab === 'notifications' && 'is-active'" @click="tab = 'notifications'"><i class="icon-bell"></i>Notifications</button>

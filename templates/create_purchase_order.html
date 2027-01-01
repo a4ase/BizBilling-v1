@@ -17,46 +17,52 @@
 <form novalidate x-data="purchaseOrderBuilder()" @submit.prevent="send()">
     <div class="grid gap-4">
 
-        <!-- Vendor & Order Details -->
+<!-- Vendor & Order Details -->
 <section class="card">
-    <div class="card-header">
-        <h2 class="card-title">Vendor & Order Details</h2>
+    <div class="card-header py-3">
+        <h2 class="card-title">Vendor &amp; Order Details</h2>
     </div>
-    <div class="card-body grid gap-4 sm:grid-cols-2">
-        <div class="sm:col-span-2">
-            <label class="label" for="po-vendor">Vendor <span class="text-danger">*</span></label>
-            <select id="po-vendor" class="select" x-model="vendorId" @change="errors.vendor=''">
-                <option value="">Select vendor…</option>
-                <template x-for="v in vendors" :key="v.id">
-                    <option :value="v.id" x-text="v.name"></option>
-                </template>
-            </select>
-            <p class="hint hint-error" x-show="errors.vendor" x-text="errors.vendor"></p>
+    <div class="card-body p-4 grid gap-4 xl:grid-cols-3">
+
+        <!-- Left: fields -->
+        <div class="grid gap-3 content-start sm:grid-cols-2 xl:col-span-2">
+            <div>
+                <label class="label" for="po-vendor">Vendor <span class="text-danger">*</span></label>
+                <select id="po-vendor" class="select" x-model="vendorId" @change="errors.vendor=''">
+                    <option value="">Select vendor…</option>
+                    <template x-for="v in vendors" :key="v.id">
+                        <option :value="v.id" x-text="v.name"></option>
+                    </template>
+                </select>
+                <p class="hint hint-error" x-show="errors.vendor" x-text="errors.vendor" x-cloak></p>
+            </div>
+            <div>
+                <label class="label" for="po-currency">Currency <span class="text-danger">*</span></label>
+                <select id="po-currency" class="select" x-model="currency">
+                    <option value="INR">INR — Indian Rupee</option>
+                    <option value="USD">USD — US Dollar</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="GBP">GBP — British Pound</option>
+                </select>
+            </div>
+            <div>
+                <label class="label" for="po-date">Order Date <span class="text-danger">*</span></label>
+                <input id="po-date" type="date" class="input" x-model="orderDate">
+            </div>
+            <div>
+                <label class="label" for="po-delivery">Expected Delivery</label>
+                <input id="po-delivery" type="date" class="input" x-model="deliveryDate">
+            </div>
+            <div class="sm:col-span-2">
+                <label class="label" for="po-terms">Payment Terms</label>
+                <input id="po-terms" type="text" class="input" x-model="paymentTerms" placeholder="e.g. Net 30">
+            </div>
         </div>
-        <div>
-            <label class="label" for="po-date">Order Date <span class="text-danger">*</span></label>
-            <input id="po-date" type="date" class="input" x-model="orderDate">
-        </div>
-        <div>
-            <label class="label" for="po-delivery">Expected Delivery</label>
-            <input id="po-delivery" type="date" class="input" x-model="deliveryDate">
-        </div>
-        <div>
-            <label class="label" for="po-currency">Currency <span class="text-danger">*</span></label>
-            <select id="po-currency" class="select" x-model="currency">
-                <option value="INR">INR — Indian Rupee</option>
-                <option value="USD">USD — US Dollar</option>
-                <option value="EUR">EUR — Euro</option>
-                <option value="GBP">GBP — British Pound</option>
-            </select>
-        </div>
-        <div>
-            <label class="label" for="po-terms">Payment Terms</label>
-            <input id="po-terms" type="text" class="input" x-model="paymentTerms" placeholder="e.g. Net 30">
-        </div>
-        <div class="sm:col-span-2">
+
+        <!-- Right: address -->
+        <div class="flex flex-col">
             <label class="label" for="po-address">Delivery Address</label>
-            <textarea id="po-address" class="textarea" rows="2" x-model="deliveryAddress" placeholder="Delivery address…"></textarea>
+            <textarea id="po-address" class="textarea flex-1 w-full" rows="4" x-model="deliveryAddress" placeholder="Building, street, city, state, PIN code"></textarea>
         </div>
     </div>
 </section>

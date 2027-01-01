@@ -1,9 +1,8 @@
-
 {% extends 'base.html' %}
 {% load static %}
 {% block content %}
 
-    <!-- Page Header -->
+<!-- Page Header -->
 <div class="kv-page-head">
     <div>
         <nav class="kv-breadcrumb mb-2" aria-label="Breadcrumb">
@@ -21,113 +20,122 @@
     </div>
 </div>
 
-    <!-- Expense Details Card -->
-<div class="grid grid-cols-1 lg:grid-cols-12">
-    <div class="lg:col-span-9">
-        <div class="card">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Expense Details</h3>
-                </div>
-            </div>
+<form method="POST" id="claim-form" novalidate
+      x-data="{ title: '', date: '', amount: '', description: '', errors: {} }"
+      @submit="errors = {
+                  title: title.trim() ? '' : 'Enter a title',
+                  date: date ? '' : 'Select a date',
+                  amount: Number(amount) > 0 ? '' : 'Enter an amount above 0'
+               };
+               if (errors.title || errors.date || errors.amount) $event.preventDefault()">
+    {% csrf_token %}
 
-            <div class="card-body">
-                <form method="POST" id="claim-form" x-data="{ description: '' }">
-                    {% csrf_token %}
+    <div class="grid gap-4 xl:grid-cols-3">
+        <div class="grid gap-4 content-start xl:col-span-2">
 
-                    <div class="mb-5">
-                        <label class="label" for="claim-title">Title *</label>
+            <!-- Expense details -->
+            <section class="card">
+                <div class="card-header"><h2 class="card-title">Expense details</h2></div>
+                <div class="card-body grid gap-4 sm:grid-cols-2">
+
+                    <div class="sm:col-span-2">
+                        <label class="label" for="claim-title">Title <span class="text-danger">*</span></label>
                         <input id="claim-title" type="text" name="title" class="input"
-                               placeholder="e.g. Hotel stay - Mumbai trip" required>
+                               placeholder="e.g. Hotel stay - Mumbai trip"
+                               :class="errors.title && 'is-invalid'" x-model="title" @input="errors.title = ''">
+                        <p class="hint hint-error" x-show="errors.title" x-text="errors.title" x-cloak></p>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label class="label" for="claim-category">Category</label>
-                            <select id="claim-category" name="category" class="input">
-                                <option value="">Select category...</option>
-                                <option value="Travel">Travel</option>
-                                <option value="Accommodation">Accommodation</option>
-                                <option value="Meals & Dining">Meals & Dining</option>
-                                <option value="Office Supplies">Office Supplies</option>
-                                <option value="Software">Software</option>
-                                <option value="Training">Training</option>
-                                <option value="Marketing">Marketing</option>
-                                <option value="Miscellaneous">Miscellaneous</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="label" for="claim-date">Date *</label>
-                            <input id="claim-date" type="date" name="date" class="input" required>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label class="label" for="claim-amount">Amount *</label>
-                            <input id="claim-amount" type="number" name="amount" class="input"
-                                   placeholder="0.00" min="0" step="0.01" required>
-                        </div>
-                        <div>
-                            <label class="label" for="claim-currency">Currency</label>
-                            <select id="claim-currency" name="currency" class="input">
-                                <option value="INR">INR</option>
-                                <option value="USD">USD</option>
-                                <option value="EUR">EUR</option>
-                                <option value="GBP">GBP</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Description -->
                     <div>
-                        <label class="label" for="claim-description">Description</label>
-                        <div class="border border-line rounded-control overflow-hidden">
-                            <div class="flex flex-wrap items-center gap-1 p-2 bg-surface-2 border-b border-line">
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('bold')"><i class="icon-bold"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('italic')"><i class="icon-italic"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('underline')"><i class="icon-underline"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('strikeThrough')"><i class="icon-strikethrough"></i></button>
-                                </div>
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-secondary btn-sm" @click="document.execCommand('formatBlock',false,'h2')">H₂</button>
-                                    <button type="button" class="btn btn-secondary btn-sm" @click="document.execCommand('formatBlock',false,'h3')">H₃</button>
-                                </div>
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('insertUnorderedList')"><i class="icon-list"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('insertOrderedList')"><i class="icon-list-ordered"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('formatBlock',false,'blockquote')"><i class="icon-quote"></i></button>
-                                </div>
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('justifyLeft')"><i class="icon-align-left"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('justifyCenter')"><i class="icon-align-center"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('justifyRight')"><i class="icon-align-right"></i></button>
-                                </div>
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="let url = prompt('Enter URL'); if(url) document.execCommand('createLink',false,url)"><i class="icon-link"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('undo')"><i class="icon-undo"></i></button>
-                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="document.execCommand('redo')"><i class="icon-redo"></i></button>
-                                </div>
-                            </div>
-
-                            <div id="claim-description" contenteditable="true"
-                                 class="input border-0 rounded-none"
-                                 style="min-height:150px"
-                                 data-placeholder="Additional notes, justification..."
-                                 @input="description = $el.innerHTML"></div>
-                            <input type="hidden" name="description" x-model="description">
-                        </div>
+                        <label class="label" for="claim-category">Category</label>
+                        <select id="claim-category" name="category" class="select">
+                            <option value="">Select category...</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Accommodation">Accommodation</option>
+                            <option value="Meals &amp; Dining">Meals &amp; Dining</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Software">Software</option>
+                            <option value="Training">Training</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Miscellaneous">Miscellaneous</option>
+                        </select>
                     </div>
-                </form>
-            </div>
 
-            <div class="card-footer flex justify-end gap-2">
+                    <div>
+                        <label class="label" for="claim-date">Date <span class="text-danger">*</span></label>
+                        <input id="claim-date" type="date" name="date" class="input"
+                               :class="errors.date && 'is-invalid'" x-model="date" @input="errors.date = ''">
+                        <p class="hint hint-error" x-show="errors.date" x-text="errors.date" x-cloak></p>
+                    </div>
+
+                    <div>
+                        <label class="label" for="claim-amount">Amount <span class="text-danger">*</span></label>
+                        <input id="claim-amount" type="number" name="amount" class="input"
+                               placeholder="0.00" min="0" step="0.01"
+                               :class="errors.amount && 'is-invalid'" x-model="amount" @input="errors.amount = ''">
+                        <p class="hint hint-error" x-show="errors.amount" x-text="errors.amount" x-cloak></p>
+                    </div>
+
+                    <div>
+                        <label class="label" for="claim-currency">Currency</label>
+                        <select id="claim-currency" name="currency" class="select">
+                            <option value="INR">INR</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="GBP">GBP</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Description -->
+            <section class="card">
+                <div class="card-header"><h2 class="card-title">Description</h2></div>
+                <div class="card-body">
+                    <div class="border border-line rounded-control overflow-hidden">
+                        <div class="flex flex-wrap items-center gap-1 p-2 bg-surface-2 border-b border-line" @mousedown.prevent>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Bold" @click="document.execCommand('bold')"><i class="icon-bold"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Italic" @click="document.execCommand('italic')"><i class="icon-italic"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Underline" @click="document.execCommand('underline')"><i class="icon-underline"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Strikethrough" @click="document.execCommand('strikeThrough')"><i class="icon-strikethrough"></i></button>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary btn-sm" @click="document.execCommand('formatBlock', false, 'h2')">H₂</button>
+                                <button type="button" class="btn btn-secondary btn-sm" @click="document.execCommand('formatBlock', false, 'h3')">H₃</button>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Bullet list" @click="document.execCommand('insertUnorderedList')"><i class="icon-list"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Numbered list" @click="document.execCommand('insertOrderedList')"><i class="icon-list-ordered"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Quote" @click="document.execCommand('formatBlock', false, 'blockquote')"><i class="icon-quote"></i></button>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Align left" @click="document.execCommand('justifyLeft')"><i class="icon-align-left"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Align center" @click="document.execCommand('justifyCenter')"><i class="icon-align-center"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Align right" @click="document.execCommand('justifyRight')"><i class="icon-align-right"></i></button>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Add link" @click="let url = prompt('Enter URL'); if (url) document.execCommand('createLink', false, url)"><i class="icon-link"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Undo" @click="document.execCommand('undo')"><i class="icon-undo"></i></button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Redo" @click="document.execCommand('redo')"><i class="icon-redo"></i></button>
+                            </div>
+                        </div>
+
+                        <div id="claim-description" contenteditable="true" role="textbox" aria-label="Description"
+                             class="input block h-auto min-h-40 border-0 rounded-none"
+                             @input="description = $el.innerHTML"></div>
+                        <input type="hidden" name="description" :value="description">
+                    </div>
+                    <p class="hint">Additional notes, justification...</p>
+                </div>
+            </section>
+
+            <div class="flex justify-end gap-2">
                 <a href="{% url 'employee_claims' %}" class="btn btn-secondary">Cancel</a>
-                <button type="submit" form="claim-form" class="btn btn-primary">Add Expense</button>
+                <button type="submit" class="btn btn-primary">Add Expense</button>
             </div>
         </div>
     </div>
-</div>
+</form>
 
 {% endblock %}

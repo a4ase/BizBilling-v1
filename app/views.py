@@ -271,3 +271,9 @@ def approvals(request):
 
 def companies(request):
     return render(request, 'companies.html')
+
+def my_profile(request):
+    return render(request, 'my_profile.html')
+
+def help_support(request):
+    return render(request, 'help_support.html')

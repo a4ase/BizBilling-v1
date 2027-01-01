@@ -1876,3 +1876,16 @@ Traceback (most recent call last):
     ...<3 lines>...
     )
 django.template.exceptions.TemplateSyntaxError: Template: D:\Wipzy_Projects\BizBilling-v1\templates\budgets.html, Invalid block tag on line 3: 'loadstatic'. Did you forget to register or load this tag?
+Watching for file changes with StatReloader
+D:\Wipzy_Projects\BizBilling-v1\config\urls.py changed, reloading.
+Watching for file changes with StatReloader
+D:\Wipzy_Projects\BizBilling-v1\app\views.py changed, reloading.
+Watching for file changes with StatReloader
+D:\Wipzy_Projects\BizBilling-v1\config\urls.py changed, reloading.
+Watching for file changes with StatReloader
+D:\Wipzy_Projects\BizBilling-v1\config\urls.py changed, reloading.
+Watching for file changes with StatReloader
+D:\Wipzy_Projects\BizBilling-v1\app\views.py changed, reloading.
+Watching for file changes with StatReloader
+Not Found: /help/docs/index.html
+Not Found: /favicon.ico
